@@ -125,7 +125,8 @@ volumes:
 
     <h2 id="env">2. Create the .env file</h2>
     <p>The <code>.env</code> file holds the secrets and the settings. This creates one with a random database password and a random signing secret:</p>
-<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo tee .env &gt; /dev/null &lt;&lt;EOF
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>[ -e .env ] &amp;&amp; echo &quot;.env already exists, edit it instead&quot; ||
+sudo tee .env &gt; /dev/null &lt;&lt;EOF
 # The address users open in the browser
 HOMESPACE_PUBLIC_URL=https://files.example.com
 # nginx sets X-Forwarded-For, so failed sign-ins are counted per client
@@ -138,6 +139,11 @@ RUST_LOG=info
 EOF
 sudo chmod 600 .env</pre></div>
     <p>Edit <code>HOMESPACE_PUBLIC_URL</code> to your domain. Any other variable from the <a href="/docs/configuration/">configuration reference</a> can go into the same file, for example a larger upload limit.</p>
+
+    <div class="callout callout--warn" id="env-once">
+      <b>Create <code>.env</code> only once</b>
+      <p>The random values are written into the file and reused on every restart. Running the command again would create a new database password that no longer matches the one stored in the <code>db</code> volume, and the server could not connect. That is why it stops if <code>.env</code> already exists. To change a setting later, edit the file: <code>sudo nano .env</code>.</p>
+    </div>
 
     <div class="callout callout--warn" id="jwt-secret">
       <b>Keep <code>HOMESPACE_JWT_SECRET</code> secret, long and random</b>
