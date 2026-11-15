@@ -4,4 +4,28 @@
     <loc>https://home-space.app/</loc>
     <lastmod>2026-11-15</lastmod>
   </url>
+  <url>
+    <loc>https://home-space.app/docs/</loc>
+    <lastmod>2026-11-15</lastmod>
+  </url>
+  <url>
+    <loc>https://home-space.app/docs/nginx/</loc>
+    <lastmod>2026-11-15</lastmod>
+  </url>
+  <url>
+    <loc>https://home-space.app/docs/host-folders/</loc>
+    <lastmod>2026-11-15</lastmod>
+  </url>
+  <url>
+    <loc>https://home-space.app/docs/keycloak/</loc>
+    <lastmod>2026-11-15</lastmod>
+  </url>
+  <url>
+    <loc>https://home-space.app/docs/oidc/</loc>
+    <lastmod>2026-11-15</lastmod>
+  </url>
+  <url>
+    <loc>https://home-space.app/docs/configuration/</loc>
+    <lastmod>2026-11-15</lastmod>
+  </url>
 </urlset>

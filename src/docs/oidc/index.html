@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Other OIDC providers · Home Space docs</title>
+  <meta name="description" content="Connect Home Space to any OpenID Connect provider such as Authentik, Auth0, Zitadel, Authelia, Google or Microsoft Entra ID: the redirect URI, the issuer and the group claim for each.">
+  <link rel="canonical" href="https://home-space.app/docs/oidc/">
+  <meta name="theme-color" content="#2563eb">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Home Space">
+  <meta property="og:url" content="https://home-space.app/docs/oidc/">
+  <meta property="og:title" content="Other OIDC providers · Home Space docs">
+  <meta property="og:description" content="Connect Home Space to any OpenID Connect provider such as Authentik, Auth0, Zitadel, Authelia, Google or Microsoft Entra ID: the redirect URI, the issuer and the group claim for each.">
+  <meta property="og:image" content="https://home-space.app/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- Generated page: shared header, docs navigation and footer around the page content. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs>
+</svg>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#deploy">Deploy</a>
+      <a href="/#features">Features</a>
+      <a href="/#apps">Apps</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/#roadmap">Roadmap</a>
+    </nav>
+    <a class="button" href="https://github.com/home-space-app/home-space" rel="noopener">
+      <svg class="ic"><use href="#i-github"/></svg>GitHub
+    </a>
+  </div>
+</header>
+<main class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation">
+      <p class="docs-nav__title">Get started</p>
+      <a href="/docs/">Install the server</a>
+      <p class="docs-nav__title">Guides</p>
+      <a href="/docs/nginx/">Reverse proxy with nginx</a>
+      <a href="/docs/host-folders/">Data in host folders</a>
+      <a href="/docs/keycloak/">Sign in with Keycloak</a>
+      <a href="/docs/oidc/" aria-current="page">Other OIDC providers</a>
+      <p class="docs-nav__title">Reference</p>
+      <a href="/docs/configuration/">Environment variables</a>
+      <p class="docs-nav__title">Apps</p>
+      <a href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener">Download the apps ↗</a>
+  </nav>
+  <article class="doc">
+    <div class="kicker">Guides</div>
+    <h1>Other OIDC providers</h1>
+    <p class="lede">Home Space works with any provider that speaks OpenID Connect: Authentik, Auth0, Zitadel, Authelia, Microsoft Entra ID, Google and others. The steps are the same everywhere; only the names in the provider's console differ.</p>
+
+    <div class="callout">
+      <b>Optional</b>
+      <p>Single sign-on is not needed: by default users sign in with a username and password. Set it up after <a href="/docs/">Install the server</a> and <a href="/docs/nginx/">nginx</a>, keeping a password administrator as a way in. Using Keycloak? Follow <a href="/docs/keycloak/">Sign in with Keycloak</a>.</p>
+    </div>
+
+    <h2 id="how">How it works</h2>
+    <p>Home Space is a <b>confidential client</b> using the <b>authorization code flow with PKCE</b> (S256). After the provider has vouched for a user, Home Space issues its own tokens, so the apps work the same as with a password. The server reads the provider's settings from <code>&lt;issuer&gt;/.well-known/openid-configuration</code> when it starts.</p>
+
+    <h2 id="register">1. Register Home Space at the provider</h2>
+    <p>Create an application or client of type <i>web application</i> (sometimes <i>regular web app</i> or <i>confidential</i>) with:</p>
+    <div class="table-wrap"><table>
+      <tbody>
+        <tr><th>Redirect URI</th><td><code>https://files.example.com/api/v1/auth/oidc/callback</code></td></tr>
+        <tr><th>Grant type</th><td>Authorization code (PKCE allowed or required)</td></tr>
+        <tr><th>Client authentication</th><td>Client secret (<code>client_secret_basic</code>)</td></tr>
+        <tr><th>Scopes</th><td><code>openid profile email</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>Write down the <b>client ID</b>, the <b>client secret</b> and the <b>issuer URL</b>. The one redirect URI covers the web, desktop and mobile apps.</p>
+
+    <h2 id="configure">2. Configure Home Space</h2>
+    <p>Add to <code>/opt/homespace/.env</code>:</p>
+<div class="terminal"><div class="terminal__bar"><span>.env</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>HOMESPACE_PUBLIC_URL=https://files.example.com
+HOMESPACE_OIDC_ISSUER=https://idp.example.com/application/o/homespace/
+HOMESPACE_OIDC_CLIENT_ID=your-client-id
+HOMESPACE_OIDC_CLIENT_SECRET=your-client-secret
+# Label of the sign-in button
+HOMESPACE_OIDC_NAME=Authentik
+# Optional: only members of this group may sign in
+# HOMESPACE_OIDC_REQUIRED_GROUP=family
+# HOMESPACE_OIDC_GROUPS_CLAIM=groups</pre></div>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>cd /opt/homespace
+sudo docker compose up -d --force-recreate server
+sudo docker compose logs -f server   # look for: single sign-on enabled</pre></div>
+    <p>The issuer must be <code>https://</code> and must match the <code>issuer</code> field of the provider's discovery document exactly, including a trailing slash if it has one. Groups are read from the <b>ID token</b>, as one string or a list of strings. All the settings are explained in the <a href="/docs/configuration/#oidc">configuration reference</a>.</p>
+
+    <h2 id="providers">Provider notes</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Provider</th><th>Issuer</th><th>Groups</th></tr></thead>
+      <tbody>
+        <tr><td><b>Authentik</b><br>Provider type <i>OAuth2/OpenID</i>, client type <i>Confidential</i></td><td><code>https://authentik.example.com/application/o/&lt;slug&gt;/</code></td><td>The default <code>profile</code> scope already sends <code>groups</code> with group names; keep <i>Include claims in id_token</i> on.</td></tr>
+        <tr><td><b>Auth0</b><br><i>Regular Web Application</i></td><td><code>https://&lt;tenant&gt;.&lt;region&gt;.auth0.com/</code> (with the trailing slash)</td><td>Auth0 only accepts namespaced custom claims. Add a post-login Action that sets e.g. <code>https://files.example.com/groups</code> on the ID token, and set <code>HOMESPACE_OIDC_GROUPS_CLAIM</code> to that name.</td></tr>
+        <tr><td><b>Zitadel</b><br>Web application, auth method <i>Basic</i></td><td><code>https://&lt;instance&gt;.zitadel.cloud</code></td><td>Roles arrive in <code>urn:zitadel:iam:org:project:roles</code>; the simplest is an Action that copies them into a <code>groups</code> claim.</td></tr>
+        <tr><td><b>Authelia</b><br>Client in <code>identity_providers.oidc.clients</code></td><td><code>https://auth.example.com</code></td><td>Add the <code>groups</code> scope: <code>HOMESPACE_OIDC_SCOPES=openid profile email groups</code>.</td></tr>
+        <tr><td><b>Microsoft Entra ID</b><br>App registration, platform <i>Web</i></td><td><code>https://login.microsoftonline.com/&lt;tenant-id&gt;/v2.0</code></td><td>With <i>groups claim</i> on, Entra sends group object IDs: put the ID in <code>HOMESPACE_OIDC_REQUIRED_GROUP</code>.</td></tr>
+        <tr><td><b>Google</b><br>OAuth client, type <i>Web application</i></td><td><code>https://accounts.google.com</code></td><td>No groups: anyone with a Google account could sign in, so limit the users on the consent screen (internal or test users).</td></tr>
+      </tbody>
+    </table></div>
+    <p>These consoles change often; when a name differs, look for the matching setting in the provider's own documentation.</p>
+
+    <h2 id="users">Users and administrators</h2>
+    <ul>
+      <li>A user is created on first sign-in, named after <code>preferred_username</code>, then the part of the e-mail before the <code>@</code>, then the subject id; a number is added if the name is taken.</li>
+      <li>Accounts are matched on the provider's subject id, never on the e-mail address, so changing an e-mail at the provider keeps the account.</li>
+      <li>New users are regular users. Make one an administrator in the web administration or with <code>sudo docker compose exec server homespace user admin NAME</code>.</li>
+      <li>Users created through the provider have no password. An administrator can still give them one with <code>homespace user passwd NAME</code>.</li>
+      <li>To allow only the provider, set <code>HOMESPACE_PASSWORD_LOGIN=false</code>, after an administrator has signed in through it.</li>
+    </ul>
+
+    <h2 id="troubleshooting">Troubleshooting</h2>
+    <ul>
+      <li><b>The server does not start:</b> the log names the problem. <code>discovering the OpenID Connect provider</code> means the issuer is wrong or the container cannot reach it; a <code>… is required with HOMESPACE_OIDC_ISSUER</code> message names a missing setting.</li>
+      <li><b>The provider rejects the redirect URI:</b> it must be exactly <code>HOMESPACE_PUBLIC_URL</code> + <code>/api/v1/auth/oidc/callback</code>.</li>
+      <li><b>Group members are refused:</b> decode an ID token from the provider (for example in its test tool) and check the claim name and that the values are plain group names.</li>
+    </ul>
+
+    <nav class="doc-pager" aria-label="Pages"><a href="/docs/keycloak/">← Sign in with Keycloak</a><a href="/docs/configuration/">Environment variables →</a></nav>
+
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand brand--small" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <span>Free software · AGPL-3.0</span>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a>
+      <a href="/docs/configuration/">Configuration</a>
+      <a href="https://github.com/home-space-app/home-space" rel="noopener">GitHub</a>
+      <a href="https://github.com/home-space-app/home-space/issues" rel="noopener">Report an issue</a>
+    </nav>
+  </div>
+</footer>
+<script src="/docs/docs.js"></script>
+</body>
+</html>

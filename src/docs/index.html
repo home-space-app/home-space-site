@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install the server · Home Space docs</title>
+  <meta name="description" content="Install Home Space on your own server with Docker Compose: one compose file with Postgres and the pre-built homespaceapp/home-space image, username and password sign-in, and nginx in front.">
+  <link rel="canonical" href="https://home-space.app/docs/">
+  <meta name="theme-color" content="#2563eb">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Home Space">
+  <meta property="og:url" content="https://home-space.app/docs/">
+  <meta property="og:title" content="Install the server · Home Space docs">
+  <meta property="og:description" content="Install Home Space on your own server with Docker Compose: one compose file with Postgres and the pre-built homespaceapp/home-space image, username and password sign-in, and nginx in front.">
+  <meta property="og:image" content="https://home-space.app/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- Generated page: shared header, docs navigation and footer around the page content. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs>
+</svg>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#deploy">Deploy</a>
+      <a href="/#features">Features</a>
+      <a href="/#apps">Apps</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/#roadmap">Roadmap</a>
+    </nav>
+    <a class="button" href="https://github.com/home-space-app/home-space" rel="noopener">
+      <svg class="ic"><use href="#i-github"/></svg>GitHub
+    </a>
+  </div>
+</header>
+<main class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation">
+      <p class="docs-nav__title">Get started</p>
+      <a href="/docs/" aria-current="page">Install the server</a>
+      <p class="docs-nav__title">Guides</p>
+      <a href="/docs/nginx/">Reverse proxy with nginx</a>
+      <a href="/docs/host-folders/">Data in host folders</a>
+      <a href="/docs/keycloak/">Sign in with Keycloak</a>
+      <a href="/docs/oidc/">Other OIDC providers</a>
+      <p class="docs-nav__title">Reference</p>
+      <a href="/docs/configuration/">Environment variables</a>
+      <p class="docs-nav__title">Apps</p>
+      <a href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener">Download the apps ↗</a>
+  </nav>
+  <article class="doc">
+    <div class="kicker">Get started</div>
+    <h1>Install the server</h1>
+    <p class="lede">Run Home Space with Docker Compose from the pre-built image. This guide sets up sign-in with a username and password; single sign-on is an optional step afterwards.</p>
+
+    <p>You end up with two containers: <code>db</code> (PostgreSQL 18) and <code>server</code> (the API and the web client, from <a href="https://hub.docker.com/r/homespaceapp/home-space" rel="noopener"><code>homespaceapp/home-space</code></a> on Docker Hub). The server listens on <code>127.0.0.1:8080</code> only, and nginx on the same machine serves it to the world over HTTPS.</p>
+
+    <h2 id="requirements">What you need</h2>
+    <ul>
+      <li>A Linux machine (x86-64) with <a href="https://docs.docker.com/engine/install/" rel="noopener">Docker Engine and the Compose plugin</a>. Podman works too: use <code>podman compose</code> wherever this guide says <code>docker compose</code>.</li>
+      <li>A domain name pointing at the machine, for example <code>files.example.com</code>. This guide uses that name throughout: replace it with yours.</li>
+      <li>Port 443 open to the clients, for HTTPS. Port 80 too, but only so nginx can redirect to HTTPS and Let's Encrypt can renew the certificate.</li>
+    </ul>
+    <div class="callout callout--warn" id="https">
+      <b>Serve Home Space over HTTPS only</b>
+      <p>Never open Home Space to others over plain <code>http://</code> on port 80 (or 8080). Passwords, access tokens and every file would cross the network unencrypted, readable and changeable by anyone on the way: the Wi-Fi, the ISP, a hotel network. Get a certificate and serve it on port 443, as in <a href="/docs/nginx/">the nginx guide</a>; Let's Encrypt certificates are free. Plain http is fine only on <code>127.0.0.1</code>, where nothing leaves the machine.</p>
+    </div>
+
+    <h2 id="compose">1. Get the compose file</h2>
+    <p>Create a directory for Home Space and download <a href="/docs/compose.yaml"><code>compose.yaml</code></a> into it:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo mkdir -p /opt/homespace &amp;&amp; cd /opt/homespace
+sudo curl -fsSLO https://home-space.app/docs/compose.yaml</pre></div>
+    <p>This is the whole file. The database and the files live in two named volumes, <code>db</code> and <code>files</code>; every setting comes from a <code>.env</code> file next to it. To keep the data in host folders owned by a dedicated user instead, see <a href="/docs/host-folders/">Data in host folders</a>.</p>
+<div class="terminal"><div class="terminal__bar"><span>compose.yaml</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre># Home Space: the database and the server.
+# Guide: https://home-space.app/docs/
+#
+# Put this file in its own directory (e.g. /opt/homespace) next to a .env file holding at least
+#   HOMESPACE_DB_PASSWORD   password of the database user (letters and digits only)
+#   HOMESPACE_JWT_SECRET    signs the access tokens: openssl rand -base64 48
+# Every other setting in .env reaches the server too: https://home-space.app/docs/configuration/
+#
+#   docker compose up -d
+#   docker compose exec server homespace user add me --admin
+services:
+  db:
+    # A new major version cannot read the files of the one before: upgrade deliberately.
+    image: docker.io/library/postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: homespace
+      POSTGRES_PASSWORD: ${HOMESPACE_DB_PASSWORD:?set HOMESPACE_DB_PASSWORD in .env}
+      POSTGRES_DB: homespace
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U homespace -d homespace&quot;]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  server:
+    image: docker.io/homespaceapp/home-space:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://homespace:${HOMESPACE_DB_PASSWORD}@db:5432/homespace
+      HOMESPACE_JWT_SECRET: ${HOMESPACE_JWT_SECRET:?set HOMESPACE_JWT_SECRET in .env}
+    # Loopback only: nginx on this machine is the way in.
+    ports:
+      - &quot;127.0.0.1:${HOMESPACE_PORT:-8080}:8080&quot;
+    volumes:
+      - files:/data
+
+volumes:
+  db:
+  files:</pre></div>
+
+    <h2 id="env">2. Create the .env file</h2>
+    <p>The <code>.env</code> file holds the secrets and the settings. This creates one with a random database password and a random signing secret:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo tee .env &gt; /dev/null &lt;&lt;EOF
+# The address users open in the browser
+HOMESPACE_PUBLIC_URL=https://files.example.com
+# nginx sets X-Forwarded-For, so failed sign-ins are counted per client
+HOMESPACE_TRUST_FORWARDED_FOR=true
+
+HOMESPACE_DB_PASSWORD=$(openssl rand -hex 24)
+HOMESPACE_JWT_SECRET=$(openssl rand -base64 48)
+
+RUST_LOG=info
+EOF
+sudo chmod 600 .env</pre></div>
+    <p>Edit <code>HOMESPACE_PUBLIC_URL</code> to your domain. Any other variable from the <a href="/docs/configuration/">configuration reference</a> can go into the same file, for example a larger upload limit.</p>
+
+    <div class="callout callout--warn" id="jwt-secret">
+      <b>Keep <code>HOMESPACE_JWT_SECRET</code> secret, long and random</b>
+      <p>It signs the access tokens and the one-time tickets for downloads and live updates. Anyone who knows it can sign tokens the server trusts, so treat it like a root password:</p>
+      <ul>
+        <li>Generate it, never type it: <code>openssl rand -base64 48</code>. The server refuses to start with a secret shorter than 32 characters, a placeholder such as <code>change-me…</code>, or one made of only a few different characters.</li>
+        <li>Keep <code>.env</code> readable by root only (<code>chmod 600</code>) and out of version control and backups that others can read.</li>
+        <li>Prefer a file? Mount it as a Docker secret and set <a href="/docs/configuration/#HOMESPACE_JWT_SECRET_FILE"><code>HOMESPACE_JWT_SECRET_FILE</code></a> instead (set only one of the two).</li>
+        <li>To rotate it without signing anyone out, move the old value to <a href="/docs/configuration/#HOMESPACE_JWT_SECRET_PREVIOUS"><code>HOMESPACE_JWT_SECRET_PREVIOUS</code></a>, set a new one, and remove the old one after 15 minutes (the access token lifetime).</li>
+      </ul>
+    </div>
+    <p>Keep the database password to letters and digits: it becomes part of the database URL. Postgres takes it only when the database is first created; changing it later in <code>.env</code> alone locks the server out (change it inside Postgres with <code>ALTER USER</code> first).</p>
+
+    <h2 id="start">3. Start Home Space</h2>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo docker compose up -d
+sudo docker compose logs -f server</pre></div>
+    <p>The server applies the database migrations on start. When the log shows it listening, check it from the machine itself (plain http is fine here: the address is only reachable from this machine):</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>curl -fsS http://127.0.0.1:8080/api/v1/health</pre></div>
+
+    <h2 id="first-user">4. Create your administrator</h2>
+    <p>There is no public sign-up: accounts are created by an administrator. Create the first one on the command line; it prompts for the password:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo docker compose exec server homespace user add me --admin</pre></div>
+    <p>From then on you can add, disable and delete users and reset passwords in the web administration. The command line has the same tools:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Command</th><th>Does</th></tr></thead>
+      <tbody>
+        <tr><td><code>homespace user add NAME [--admin]</code></td><td>Creates a user; prompts for the password.</td></tr>
+        <tr><td><code>homespace user list</code></td><td>Lists the users and who is an administrator.</td></tr>
+        <tr><td><code>homespace user admin NAME [--revoke]</code></td><td>Makes a user an administrator, or a regular user again.</td></tr>
+        <tr><td><code>homespace user passwd NAME</code></td><td>Sets a new password and signs the user out everywhere.</td></tr>
+        <tr><td><code>homespace search reindex [--all]</code></td><td>Rebuilds the search index.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Run each one as <code>sudo docker compose exec server homespace …</code>.</p>
+
+    <h2 id="proxy">5. Put nginx in front</h2>
+    <p>The server only answers on the machine itself. Follow <a href="/docs/nginx/">Reverse proxy with nginx</a> to get a certificate and serve it at <code>https://files.example.com</code>. Then open that address and sign in.</p>
+
+    <h2 id="apps">6. Install the apps</h2>
+    <p>The web client is already there at your address. The desktop app (macOS, Linux tarball and Flatpak) and the Android app are attached to every release:</p>
+    <p><a class="button button--primary" href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener">Download the apps from the latest release</a></p>
+    <p>In each app, enter <code>https://files.example.com</code> as the server address and sign in with the account you created.</p>
+
+    <h2 id="operate">Running it</h2>
+    <h3 id="update">Update</h3>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>cd /opt/homespace
+sudo docker compose pull
+sudo docker compose up -d</pre></div>
+    <p><code>latest</code> follows the newest release. To decide when to upgrade, pin a version instead, for example <code>homespaceapp/home-space:0.2</code> in <code>compose.yaml</code>.</p>
+
+    <h3 id="backup">Back up</h3>
+    <p>Back up both the database and the files, ideally at the same time:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>cd /opt/homespace
+sudo docker compose exec -T db pg_dump -U homespace -Fc homespace &gt; homespace-db.dump
+sudo docker run --rm -v homespace_files:/data:ro -v &quot;$PWD&quot;:/backup debian:stable-slim \
+  tar -C /data -czf /backup/homespace-files.tar.gz .</pre></div>
+    <p>The volume names start with the directory name (<code>homespace_</code> for <code>/opt/homespace</code>); <code>docker volume ls</code> shows them. Keep a copy of <code>.env</code> somewhere safe as well.</p>
+
+    <h3 id="stop">Stop</h3>
+    <p><code>sudo docker compose down</code> stops both containers and keeps the data. Adding <code>-v</code> also deletes the database and every file.</p>
+
+    <h2 id="next">Next steps</h2>
+    <div class="doc-cards">
+      <a href="/docs/nginx/"><b>Reverse proxy with nginx</b><span>HTTPS, upload limits and websockets.</span></a>
+      <a href="/docs/host-folders/"><b>Data in host folders</b><span>Database and files in folders owned by one local user.</span></a>
+      <a href="/docs/keycloak/"><b>Sign in with Keycloak</b><span>Single sign-on with your own Keycloak realm.</span></a>
+      <a href="/docs/oidc/"><b>Other OIDC providers</b><span>Authentik, Auth0, Zitadel, Authelia and more.</span></a>
+      <a href="/docs/configuration/"><b>Environment variables</b><span>Every setting the server reads, with defaults.</span></a>
+      <a href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener"><b>Download the apps</b><span>Desktop and Android builds on GitHub Releases.</span></a>
+    </div>
+
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand brand--small" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <span>Free software · AGPL-3.0</span>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a>
+      <a href="/docs/configuration/">Configuration</a>
+      <a href="https://github.com/home-space-app/home-space" rel="noopener">GitHub</a>
+      <a href="https://github.com/home-space-app/home-space/issues" rel="noopener">Report an issue</a>
+    </nav>
+  </div>
+</footer>
+<script src="/docs/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data in host folders · Home Space docs</title>
+  <meta name="description" content="Keep the Home Space database and files in folders on the host, owned by a dedicated local user, with a compose override that sets HOMESPACE_DB_DIR, HOMESPACE_DATA_DIR and the container user.">
+  <link rel="canonical" href="https://home-space.app/docs/host-folders/">
+  <meta name="theme-color" content="#2563eb">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Home Space">
+  <meta property="og:url" content="https://home-space.app/docs/host-folders/">
+  <meta property="og:title" content="Data in host folders · Home Space docs">
+  <meta property="og:description" content="Keep the Home Space database and files in folders on the host, owned by a dedicated local user, with a compose override that sets HOMESPACE_DB_DIR, HOMESPACE_DATA_DIR and the container user.">
+  <meta property="og:image" content="https://home-space.app/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- Generated page: shared header, docs navigation and footer around the page content. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs>
+</svg>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#deploy">Deploy</a>
+      <a href="/#features">Features</a>
+      <a href="/#apps">Apps</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/#roadmap">Roadmap</a>
+    </nav>
+    <a class="button" href="https://github.com/home-space-app/home-space" rel="noopener">
+      <svg class="ic"><use href="#i-github"/></svg>GitHub
+    </a>
+  </div>
+</header>
+<main class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation">
+      <p class="docs-nav__title">Get started</p>
+      <a href="/docs/">Install the server</a>
+      <p class="docs-nav__title">Guides</p>
+      <a href="/docs/nginx/">Reverse proxy with nginx</a>
+      <a href="/docs/host-folders/" aria-current="page">Data in host folders</a>
+      <a href="/docs/keycloak/">Sign in with Keycloak</a>
+      <a href="/docs/oidc/">Other OIDC providers</a>
+      <p class="docs-nav__title">Reference</p>
+      <a href="/docs/configuration/">Environment variables</a>
+      <p class="docs-nav__title">Apps</p>
+      <a href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener">Download the apps ↗</a>
+  </nav>
+  <article class="doc">
+    <div class="kicker">Guides</div>
+    <h1>Data in host folders</h1>
+    <p class="lede">By default the database and the files live in Docker volumes. This guide keeps them in folders you choose instead, owned by one dedicated local user, and runs both containers as that user, so only it can read the data.</p>
+
+    <div class="callout">
+      <b>Optional</b>
+      <p>Named volumes work fine; choose host folders when you want the data on a particular disk, to back it up with your usual tools, or to keep it readable by one user only. Do this right after <a href="/docs/#env">step 2 of the install</a>, before the first start, or see <a href="#move">Moving existing data</a>.</p>
+    </div>
+
+    <h2 id="layout">Where everything goes</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Path</th><th>Holds</th><th>Owner</th></tr></thead>
+      <tbody>
+        <tr><td><code>/opt/homespace/compose.yaml</code></td><td>The compose file from the install guide, unchanged.</td><td>root</td></tr>
+        <tr><td><code>/opt/homespace/compose.override.yaml</code></td><td>The changes below: folders and container user.</td><td>root</td></tr>
+        <tr><td><code>/opt/homespace/.env</code></td><td>Secrets and settings, mode <code>600</code>.</td><td>root</td></tr>
+        <tr><td><code>/srv/homespace/db</code></td><td>The PostgreSQL files.</td><td><code>homespace</code>, mode <code>700</code></td></tr>
+        <tr><td><code>/srv/homespace/files</code></td><td>The uploaded files and their versions.</td><td><code>homespace</code>, mode <code>700</code></td></tr>
+        <tr><td><code>/etc/nginx/conf.d/homespace.conf</code></td><td>The site from <a href="/docs/nginx/">the nginx guide</a>.</td><td>root</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout">
+      <b><code>/srv/homespace</code> is only an example</b>
+      <p>Put the data wherever suits you, for example <code>/mnt/data/homespace</code> on a separate disk. If you choose another location, use it everywhere this guide says <code>/srv/homespace</code>: when creating the folders, in the SELinux commands, and in <code>HOMESPACE_DB_DIR</code> and <code>HOMESPACE_DATA_DIR</code> in <code>.env</code>. The compose override needs no change, since it reads the folders from <code>.env</code>. Keep the database on a local disk, not on a network share.</p>
+    </div>
+
+    <h2 id="user">1. Create the local user</h2>
+    <p>A system user with no home and no login shell. It only owns the data:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin homespace
+id homespace</pre></div>
+    <p><code>id</code> prints its uid and gid, for example <code>uid=990(homespace) gid=990(homespace)</code>. The numbers differ per machine; the steps below read them with <code>id -u</code> and <code>id -g</code>.</p>
+
+    <h2 id="folders">2. Create the folders</h2>
+    <p>Create both folders, owned by <code>homespace</code> and closed to everyone else:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo install -d -m 700 -o homespace -g homespace /srv/homespace
+sudo install -d -m 700 -o homespace -g homespace /srv/homespace/db /srv/homespace/files</pre></div>
+    <p>With SELinux enforcing (Fedora, RHEL and their relatives), also allow containers to use them:</p>
+<div class="terminal"><div class="terminal__bar"><span>SELinux</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo semanage fcontext -a -t container_file_t &#x27;/srv/homespace(/.*)?&#x27;
+sudo restorecon -R /srv/homespace</pre></div>
+    <p>Do not use the <code>:Z</code> volume option instead: on the <code>/etc/passwd</code> mount below it would relabel a system file.</p>
+
+    <h2 id="override">3. Add the compose override</h2>
+    <p>Download <a href="/docs/compose.override.yaml"><code>compose.override.yaml</code></a> next to <code>compose.yaml</code>. Docker Compose reads a file with this name on its own and merges it into <code>compose.yaml</code>, so every command in the other guides stays the same:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>cd /opt/homespace
+sudo curl -fsSLO https://home-space.app/docs/compose.override.yaml</pre></div>
+<div class="terminal"><div class="terminal__bar"><span>compose.override.yaml</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre># Home Space: keep the database and the files in host folders, owned by one local user.
+# Guide: https://home-space.app/docs/host-folders/
+#
+# Put this file next to compose.yaml: docker compose reads compose.override.yaml on its own,
+# so the usual commands stay the same (docker compose up -d, pull, logs ...).
+#
+# Add to .env:
+#   HOMESPACE_DB_DIR     host folder for the Postgres files, e.g. /srv/homespace/db
+#   HOMESPACE_DATA_DIR   host folder for the files,          e.g. /srv/homespace/files
+#   HOMESPACE_UID        uid of the owning local user  (id -u homespace)
+#   HOMESPACE_GID        gid of the owning local user  (id -g homespace)
+services:
+  db:
+    user: &quot;${HOMESPACE_UID:?set HOMESPACE_UID}:${HOMESPACE_GID:?set HOMESPACE_GID}&quot;
+    volumes:
+      - ${HOMESPACE_DB_DIR:?set HOMESPACE_DB_DIR}:/var/lib/postgresql
+      # Postgres looks its running user up by uid; an arbitrary uid has no passwd entry in the image.
+      - /etc/passwd:/etc/passwd:ro
+
+  server:
+    user: &quot;${HOMESPACE_UID:?set HOMESPACE_UID}:${HOMESPACE_GID:?set HOMESPACE_GID}&quot;
+    volumes:
+      - ${HOMESPACE_DATA_DIR:?set HOMESPACE_DATA_DIR}:/data</pre></div>
+    <ul>
+      <li>The folder mounts replace the <code>db</code> and <code>files</code> volumes, because they use the same paths inside the containers.</li>
+      <li><code>user:</code> runs Postgres and the server as <code>homespace</code> instead of the users built into the images, so the files they write belong to it.</li>
+      <li>Postgres looks its own user up by uid when it starts. The image has no entry for your uid, so the host's <code>/etc/passwd</code> is mounted read-only.</li>
+    </ul>
+    <p>If you prefer one file, copy the same <code>user:</code> and <code>volumes:</code> lines into the two services of <code>compose.yaml</code> and delete the <code>volumes:</code> block at its end.</p>
+
+    <h2 id="env">4. Add the folders and the user to .env</h2>
+    <p>Append the four values, reading the uid and gid from the user you created:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>cd /opt/homespace
+sudo tee -a .env &gt; /dev/null &lt;&lt;EOF
+
+# Data in host folders, owned by the homespace user
+# Your own locations, if you chose others
+HOMESPACE_DB_DIR=/srv/homespace/db
+HOMESPACE_DATA_DIR=/srv/homespace/files
+HOMESPACE_UID=$(id -u homespace)
+HOMESPACE_GID=$(id -g homespace)
+EOF</pre></div>
+    <p>Check the merged configuration, then start as in <a href="/docs/#start">step 3 of the install</a>:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo docker compose config | grep -E &#x27;user:|/srv/homespace&#x27;
+sudo docker compose up -d
+sudo docker compose logs -f server</pre></div>
+    <p>Compose stops with <code>set HOMESPACE_…</code> if one of the four values is missing.</p>
+
+    <h2 id="check">Check it</h2>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo ls -ln /srv/homespace/db /srv/homespace/files
+sudo docker compose exec server id</pre></div>
+    <p>Everything in both folders should belong to the uid and gid of <code>homespace</code>, and the server should report the same numbers. If Postgres exits with <code>Permission denied</code>, the folder is owned by someone else or, on SELinux, is missing its label.</p>
+
+    <h2 id="backup">Back up</h2>
+    <p>Dump the database as before, and copy the files folder with any tool you like:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>cd /opt/homespace
+sudo docker compose exec -T db pg_dump -U homespace -Fc homespace &gt; homespace-db.dump
+sudo tar -C /srv/homespace/files -czf homespace-files.tar.gz .</pre></div>
+    <p>Copy <code>/srv/homespace/db</code> itself only while the database is stopped; the dump is the safe way while it runs.</p>
+
+    <h2 id="move">Moving existing data</h2>
+    <p>Already running with the named volumes? Stop the containers, copy the volumes into the folders, and give them to <code>homespace</code>. Do steps 1 and 2 first and keep the same Postgres version.</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>cd /opt/homespace
+sudo docker compose down
+sudo cp -a &quot;$(sudo docker volume inspect -f &#x27;{{ .Mountpoint }}&#x27; homespace_db)/.&quot; /srv/homespace/db/
+sudo cp -a &quot;$(sudo docker volume inspect -f &#x27;{{ .Mountpoint }}&#x27; homespace_files)/.&quot; /srv/homespace/files/
+sudo chown -R homespace:homespace /srv/homespace
+sudo restorecon -R /srv/homespace   # SELinux only</pre></div>
+    <p>Then do steps 3 and 4 and start again. Once everything works from the folders, the old volumes can go: <code>docker volume ls</code> lists them, and removing them deletes their data for good.</p>
+
+    <nav class="doc-pager" aria-label="Pages"><a href="/docs/nginx/">← Reverse proxy with nginx</a><a href="/docs/keycloak/">Sign in with Keycloak →</a></nav>
+
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand brand--small" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <span>Free software · AGPL-3.0</span>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a>
+      <a href="/docs/configuration/">Configuration</a>
+      <a href="https://github.com/home-space-app/home-space" rel="noopener">GitHub</a>
+      <a href="https://github.com/home-space-app/home-space/issues" rel="noopener">Report an issue</a>
+    </nav>
+  </div>
+</footer>
+<script src="/docs/docs.js"></script>
+</body>
+</html>

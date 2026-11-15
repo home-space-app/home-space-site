@@ -354,3 +354,71 @@ a.client:hover .client__more .ic { transform: translateX(3px); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Docs ---------- */
+.nav a[aria-current="page"] { color: var(--color-text); background: var(--color-surface-hover); }
+.docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-7); padding-top: var(--space-7); padding-bottom: var(--space-7); }
+.docs-nav { position: sticky; top: 88px; align-self: start; display: flex; flex-direction: column; gap: 2px; font-size: var(--text-sm); }
+.docs-nav__title { margin: var(--space-4) 0 var(--space-2); padding: 0 var(--space-3); color: var(--color-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.docs-nav__title:first-child { margin-top: 0; }
+.docs-nav a { padding: 6px var(--space-3); border-radius: var(--radius-sm); color: var(--color-muted); font-weight: 500; }
+.docs-nav a:hover { color: var(--color-text); background: var(--color-surface-hover); }
+.docs-nav a[aria-current="page"] { color: var(--color-accent); background: var(--color-accent-soft); }
+
+.doc { max-width: 760px; min-width: 0; }
+.doc > * + * { margin-top: var(--space-4); }
+.doc .kicker + h1 { margin-top: var(--space-2); }
+.doc h1 { font-size: clamp(2rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -0.025em; font-weight: 700; text-wrap: balance; }
+.doc .lede { color: var(--color-muted); font-size: var(--text-lg); }
+.doc h2 { margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--color-border); font-size: var(--text-xl); letter-spacing: -0.02em; font-weight: 700; scroll-margin-top: 88px; }
+.doc h3 { margin-top: var(--space-6); font-size: var(--text-lg); font-weight: 600; scroll-margin-top: 88px; }
+.doc p, .doc li { color: var(--color-text); }
+.doc ul, .doc ol { margin-bottom: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--space-2); }
+.doc :not(pre) > code { padding: 1px 6px; border-radius: 4px; background: var(--color-surface-hover); border: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.doc a:not(.button) { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in oklab, var(--color-accent) 40%, transparent); }
+.doc .terminal pre { font-size: 13px; line-height: 1.65; }
+.doc .terminal { box-shadow: var(--shadow-md); }
+
+.callout { padding: var(--space-4) var(--space-5); border: 1px solid var(--color-border); border-left: 4px solid var(--color-accent); border-radius: var(--radius-md); background: var(--color-surface); }
+.callout > * + * { margin-top: var(--space-2); }
+.callout b:first-child { display: block; }
+.callout--warn { border-left-color: light-dark(#b45309, #f3b45b); }
+
+.doc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
+.doc-cards a { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); text-decoration: none !important; transition: border-color var(--transition), box-shadow var(--transition); }
+.doc-cards a:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-md); color: var(--color-text); }
+.doc-cards b { font-weight: 600; }
+.doc-cards span { color: var(--color-muted); font-size: var(--text-sm); }
+
+.env-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.env { padding: var(--space-4) var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); scroll-margin-top: 88px; }
+.env > * + * { margin-top: var(--space-2); }
+.env h3 { margin: 0; font: 600 var(--text-md) var(--font-mono); overflow-wrap: anywhere; }
+.env h3 a { color: var(--color-text); text-decoration: none !important; }
+.env h3 a:hover { color: var(--color-accent); }
+.env p { color: var(--color-muted); font-size: var(--text-sm); }
+.env dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-4); margin: var(--space-3) 0 0; font-size: var(--text-sm); }
+.env dt { color: var(--color-muted); font-weight: 500; }
+.env dd { margin: 0; overflow-wrap: anywhere; }
+.tag { display: inline-block; margin-left: var(--space-2); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--color-border-strong); color: var(--color-muted); font: 500 0.75rem var(--font-sans); vertical-align: 2px; }
+.tag--req { border-color: color-mix(in oklab, var(--color-accent) 40%, transparent); background: var(--color-accent-soft); color: var(--color-accent); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.doc table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); background: var(--color-surface); }
+.doc th, .doc td { padding: var(--space-2) var(--space-3); border-top: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.doc thead th { border-top: 0; background: var(--color-surface-hover); font-weight: 600; }
+
+.doc-pager { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-7) !important; padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
+.doc-pager a { text-decoration: none !important; font-weight: 500; }
+
+@media (width < 900px) {
+  .docs { grid-template-columns: 1fr; gap: var(--space-5); padding-top: var(--space-5); }
+  .docs-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: var(--space-1); padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-border); }
+  .docs-nav__title { display: none; }
+  .docs-nav a { border: 1px solid var(--color-border); }
+  .env dl { grid-template-columns: 1fr; }
+  .env dd { margin-bottom: var(--space-2); }
+}
+.steps-more { margin-top: var(--space-5); display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 500; }
+.steps-more .ic { width: 16px; height: 16px; color: var(--color-accent); }
+.actions--start { justify-content: flex-start; margin-top: var(--space-5); }

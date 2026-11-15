@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in with Keycloak · Home Space docs</title>
+  <meta name="description" content="Set up Keycloak as the OpenID Connect provider for Home Space: create a confidential client, map groups to limit who can sign in, and configure the server.">
+  <link rel="canonical" href="https://home-space.app/docs/keycloak/">
+  <meta name="theme-color" content="#2563eb">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Home Space">
+  <meta property="og:url" content="https://home-space.app/docs/keycloak/">
+  <meta property="og:title" content="Sign in with Keycloak · Home Space docs">
+  <meta property="og:description" content="Set up Keycloak as the OpenID Connect provider for Home Space: create a confidential client, map groups to limit who can sign in, and configure the server.">
+  <meta property="og:image" content="https://home-space.app/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- Generated page: shared header, docs navigation and footer around the page content. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs>
+</svg>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#deploy">Deploy</a>
+      <a href="/#features">Features</a>
+      <a href="/#apps">Apps</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/#roadmap">Roadmap</a>
+    </nav>
+    <a class="button" href="https://github.com/home-space-app/home-space" rel="noopener">
+      <svg class="ic"><use href="#i-github"/></svg>GitHub
+    </a>
+  </div>
+</header>
+<main class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation">
+      <p class="docs-nav__title">Get started</p>
+      <a href="/docs/">Install the server</a>
+      <p class="docs-nav__title">Guides</p>
+      <a href="/docs/nginx/">Reverse proxy with nginx</a>
+      <a href="/docs/host-folders/">Data in host folders</a>
+      <a href="/docs/keycloak/" aria-current="page">Sign in with Keycloak</a>
+      <a href="/docs/oidc/">Other OIDC providers</a>
+      <p class="docs-nav__title">Reference</p>
+      <a href="/docs/configuration/">Environment variables</a>
+      <p class="docs-nav__title">Apps</p>
+      <a href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener">Download the apps ↗</a>
+  </nav>
+  <article class="doc">
+    <div class="kicker">Guides</div>
+    <h1>Sign in with Keycloak</h1>
+    <p class="lede">Let people sign in to Home Space with their Keycloak account. Home Space registers as a confidential client of a realm and creates each user on first sign-in.</p>
+
+    <div class="callout">
+      <b>Optional</b>
+      <p>Single sign-on is not needed to run Home Space: by default users sign in with a username and password. Finish <a href="/docs/">Install the server</a> and <a href="/docs/nginx/">nginx</a> first, and create an administrator with a password, so you still have a way in while you set this up.</p>
+    </div>
+
+    <p>You need a Keycloak (version 20 or newer; the steps follow the Keycloak 26 admin console) that the Home Space server can reach over HTTPS, for example at <code>https://auth.example.com</code>. Running Keycloak itself is outside this guide: see the <a href="https://www.keycloak.org/getting-started/getting-started-docker" rel="noopener">Keycloak documentation</a>. Run it apart from the Home Space compose file.</p>
+
+    <h2 id="realm">1. Pick a realm</h2>
+    <p>Use an existing realm with your users, or create one: in the admin console open the realm list, choose <b>Create realm</b> and name it, for example <code>homespace</code>. The realm's issuer URL is then:</p>
+<div class="terminal"><div class="terminal__bar"><span>issuer</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>https://auth.example.com/realms/homespace</pre></div>
+    <p>Open <code>https://auth.example.com/realms/homespace/.well-known/openid-configuration</code> in a browser: if it shows JSON, the issuer is right.</p>
+
+    <h2 id="client">2. Create the client</h2>
+    <ol>
+      <li>Go to <b>Clients → Create client</b>.</li>
+      <li><b>General settings:</b> client type <code>OpenID Connect</code>, client ID <code>homespace</code>, name <code>Home Space</code>. Next.</li>
+      <li><b>Capability config:</b> turn <b>Client authentication</b> on (a confidential client), keep <b>Standard flow</b> on, and turn <b>Direct access grants</b> off. Next.</li>
+      <li><b>Login settings:</b>
+        <ul>
+          <li>Root URL: <code>https://files.example.com</code></li>
+          <li>Valid redirect URIs: <code>https://files.example.com/api/v1/auth/oidc/callback</code></li>
+        </ul>
+        Save.
+      </li>
+      <li>Optional, recommended: on the client's <b>Advanced</b> tab, set <b>Proof Key for Code Exchange Code Challenge Method</b> to <code>S256</code>. Home Space always sends PKCE; this makes Keycloak insist on it.</li>
+      <li>On the <b>Credentials</b> tab, copy the <b>Client secret</b>.</li>
+    </ol>
+    <p>That one redirect URI covers every client: the web, desktop and mobile apps all finish sign-in through the server.</p>
+
+    <h2 id="groups">3. Limit access to a group (optional)</h2>
+    <p>Without this, every user of the realm can sign in. To allow only a group, such as <code>family</code>:</p>
+    <ol>
+      <li><b>Groups → Create group</b>, name it <code>family</code>, and add the members under <b>Members</b>.</li>
+      <li>Put the groups into the ID token: <b>Clients → homespace → Client scopes → homespace-dedicated → Configure a new mapper → Group Membership</b>.</li>
+      <li>Name <code>groups</code>, token claim name <code>groups</code>, <b>Full group path</b> off, <b>Add to ID token</b> on. Save.</li>
+    </ol>
+
+    <h2 id="server">4. Configure Home Space</h2>
+    <p>Add these lines to <code>/opt/homespace/.env</code>:</p>
+<div class="terminal"><div class="terminal__bar"><span>.env</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>HOMESPACE_PUBLIC_URL=https://files.example.com
+HOMESPACE_OIDC_ISSUER=https://auth.example.com/realms/homespace
+HOMESPACE_OIDC_CLIENT_ID=homespace
+HOMESPACE_OIDC_CLIENT_SECRET=paste-the-client-secret-here
+HOMESPACE_OIDC_NAME=Keycloak
+# Only with step 3:
+HOMESPACE_OIDC_REQUIRED_GROUP=family</pre></div>
+    <p>Recreate the server and watch it start:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>cd /opt/homespace
+sudo docker compose up -d --force-recreate server
+sudo docker compose logs -f server</pre></div>
+    <p>The log says <code>single sign-on enabled</code> once the server has read the provider's configuration. The sign-in page now has a <b>Keycloak</b> button next to the password form.</p>
+
+    <h2 id="users">5. First sign-in and administrators</h2>
+    <p>A Home Space user is created the first time someone signs in, named after their Keycloak username (<code>preferred_username</code>), or the part of their e-mail before the <code>@</code>; a number is added if the name is taken. Accounts are matched on Keycloak's stable user id, never on the e-mail address.</p>
+    <p>New users are regular users. Make someone an administrator in the web administration, or on the command line:</p>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo docker compose exec server homespace user admin alice</pre></div>
+
+    <h2 id="sso-only">Single sign-on only</h2>
+    <p>To turn the password form off, add <code>HOMESPACE_PASSWORD_LOGIN=false</code> to <code>.env</code> and recreate the server. Before you do, sign in once through Keycloak and make that account an administrator, or you lock yourself out of the administration.</p>
+
+    <h2 id="troubleshooting">Troubleshooting</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Cause</th></tr></thead>
+      <tbody>
+        <tr><td>The server exits with <code>discovering the OpenID Connect provider</code></td><td>The container cannot reach the issuer URL, or it is wrong. It must match exactly, without a trailing slash, and be reachable from inside the container: <code>sudo docker compose exec server getent hosts auth.example.com</code>.</td></tr>
+        <tr><td><code>… must use https</code></td><td>The issuer and <code>HOMESPACE_PUBLIC_URL</code> must be <code>https://</code> (plain http works for <code>localhost</code> only).</td></tr>
+        <tr><td>Keycloak shows <b>Invalid parameter: redirect_uri</b></td><td>The redirect URI in Keycloak differs from <code>HOMESPACE_PUBLIC_URL</code> + <code>/api/v1/auth/oidc/callback</code>.</td></tr>
+        <tr><td>Members of the group are refused</td><td>The groups mapper is missing, adds the full path (<code>/family</code>), or does not add the claim to the ID token.</td></tr>
+      </tbody>
+    </table></div>
+
+    <nav class="doc-pager" aria-label="Pages"><a href="/docs/host-folders/">← Data in host folders</a><a href="/docs/oidc/">Other OIDC providers →</a></nav>
+
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand brand--small" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <span>Free software · AGPL-3.0</span>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a>
+      <a href="/docs/configuration/">Configuration</a>
+      <a href="https://github.com/home-space-app/home-space" rel="noopener">GitHub</a>
+      <a href="https://github.com/home-space-app/home-space/issues" rel="noopener">Report an issue</a>
+    </nav>
+  </div>
+</footer>
+<script src="/docs/docs.js"></script>
+</body>
+</html>

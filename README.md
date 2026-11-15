@@ -16,6 +16,16 @@ Home Space Client pages:
 - [Android](https://design.penpot.app/?screen=workspace&team-id=d3aee43a-8d21-8092-8008-e8ca87f0cb91&project-id=124ca123-b2be-80ce-8008-e8cc36166a1c&file-id=124ca123-b2be-80ce-8008-e8e7873acf90&page-id=a1e49826-f19a-8041-8008-e92a486bc5c1)
 - [iOS](https://design.penpot.app/?screen=workspace&team-id=d3aee43a-8d21-8092-8008-e8ca87f0cb91&project-id=124ca123-b2be-80ce-8008-e8cc36166a1c&file-id=124ca123-b2be-80ce-8008-e8e7873acf90&page-id=a1e49826-f19a-8041-8008-e92a50a1d5a8)
 
+## Docs
+
+The docs at `/docs/` (`src/docs/*/index.html`) are generated: edit the fragments in `tools/docs/` (the environment variable reference lives in `tools/docs/configuration.py`), then rebuild:
+
+```sh
+python3 tools/build-docs.py
+```
+
+`src/docs/compose.yaml` and `src/docs/homespace.nginx.conf` are served for download and inlined into the pages, so edit them in place and rebuild. Keep them in step with the server's `compose.yaml`, `docs/nginx` and `server/crates/app/src/config.rs`.
+
 ## SEO assets
 
 `src/og-image.png` (social preview, 1200×630) and `src/apple-touch-icon.png` are generated from `tools/og-image.html` and `src/favicon.svg`. Regenerate them after changing the hero copy or the web screenshots:

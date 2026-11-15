@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environment variables · Home Space docs</title>
+  <meta name="description" content="Every environment variable the Home Space server reads, such as HOMESPACE_JWT_SECRET, HOMESPACE_PUBLIC_URL, the OIDC settings and RUST_LOG, with accepted values and defaults.">
+  <link rel="canonical" href="https://home-space.app/docs/configuration/">
+  <meta name="theme-color" content="#2563eb">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Home Space">
+  <meta property="og:url" content="https://home-space.app/docs/configuration/">
+  <meta property="og:title" content="Environment variables · Home Space docs">
+  <meta property="og:description" content="Every environment variable the Home Space server reads, such as HOMESPACE_JWT_SECRET, HOMESPACE_PUBLIC_URL, the OIDC settings and RUST_LOG, with accepted values and defaults.">
+  <meta property="og:image" content="https://home-space.app/og-image.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- Generated page: shared header, docs navigation and footer around the page content. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs>
+</svg>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#deploy">Deploy</a>
+      <a href="/#features">Features</a>
+      <a href="/#apps">Apps</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/#roadmap">Roadmap</a>
+    </nav>
+    <a class="button" href="https://github.com/home-space-app/home-space" rel="noopener">
+      <svg class="ic"><use href="#i-github"/></svg>GitHub
+    </a>
+  </div>
+</header>
+<main class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation">
+      <p class="docs-nav__title">Get started</p>
+      <a href="/docs/">Install the server</a>
+      <p class="docs-nav__title">Guides</p>
+      <a href="/docs/nginx/">Reverse proxy with nginx</a>
+      <a href="/docs/host-folders/">Data in host folders</a>
+      <a href="/docs/keycloak/">Sign in with Keycloak</a>
+      <a href="/docs/oidc/">Other OIDC providers</a>
+      <p class="docs-nav__title">Reference</p>
+      <a href="/docs/configuration/" aria-current="page">Environment variables</a>
+      <p class="docs-nav__title">Apps</p>
+      <a href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener">Download the apps ↗</a>
+  </nav>
+  <article class="doc">
+    <div class="kicker">Reference</div>
+    <h1>Environment variables</h1>
+    <p class="lede">Everything the server reads from its environment. With the <a href="/docs/">compose setup</a>, put them in <code>/opt/homespace/.env</code> and recreate the server: <code>sudo docker compose up -d --force-recreate server</code>.</p>
+    <p>Empty values count as unset. Booleans accept <code>true</code> or <code>false</code>; sizes are in bytes. The server checks the settings on start and stops with a message naming the variable if one is wrong.</p>
+    <div class="table-wrap"><table><thead><tr><th>Group</th><th>Variables</th></tr></thead><tbody>
+      <tr><td><a href="#database">Database</a></td><td><a href="#DATABASE_URL"><code>DATABASE_URL</code></a>, <a href="#HOMESPACE_DB_PASSWORD"><code>HOMESPACE_DB_PASSWORD</code></a></td></tr>
+      <tr><td><a href="#tokens">Sign-in tokens</a></td><td><a href="#HOMESPACE_JWT_SECRET"><code>HOMESPACE_JWT_SECRET</code></a>, <a href="#HOMESPACE_JWT_SECRET_FILE"><code>HOMESPACE_JWT_SECRET_FILE</code></a>, <a href="#HOMESPACE_JWT_SECRET_PREVIOUS"><code>HOMESPACE_JWT_SECRET_PREVIOUS</code></a>, <a href="#HOMESPACE_ACCESS_TTL_SECS"><code>HOMESPACE_ACCESS_TTL_SECS</code></a>, <a href="#HOMESPACE_REFRESH_TTL_SECS"><code>HOMESPACE_REFRESH_TTL_SECS</code></a></td></tr>
+      <tr><td><a href="#network">Network and proxy</a></td><td><a href="#HOMESPACE_PUBLIC_URL"><code>HOMESPACE_PUBLIC_URL</code></a>, <a href="#HOMESPACE_TRUST_FORWARDED_FOR"><code>HOMESPACE_TRUST_FORWARDED_FOR</code></a>, <a href="#HOMESPACE_BIND"><code>HOMESPACE_BIND</code></a>, <a href="#HOMESPACE_PORT"><code>HOMESPACE_PORT</code></a></td></tr>
+      <tr><td><a href="#storage">Storage</a></td><td><a href="#HOMESPACE_STORAGE"><code>HOMESPACE_STORAGE</code></a>, <a href="#HOMESPACE_STORAGE_ROOT"><code>HOMESPACE_STORAGE_ROOT</code></a>, <a href="#HOMESPACE_WEB_ROOT"><code>HOMESPACE_WEB_ROOT</code></a></td></tr>
+      <tr><td><a href="#uploads">Uploads and transfers</a></td><td><a href="#HOMESPACE_MAX_UPLOAD_BYTES"><code>HOMESPACE_MAX_UPLOAD_BYTES</code></a>, <a href="#HOMESPACE_UPLOAD_CHUNK_BYTES"><code>HOMESPACE_UPLOAD_CHUNK_BYTES</code></a>, <a href="#HOMESPACE_UPLOAD_EXPIRY_HOURS"><code>HOMESPACE_UPLOAD_EXPIRY_HOURS</code></a>, <a href="#HOMESPACE_TRANSFER_TTL_HOURS"><code>HOMESPACE_TRANSFER_TTL_HOURS</code></a>, <a href="#HOMESPACE_MAX_TRANSFER_BYTES"><code>HOMESPACE_MAX_TRANSFER_BYTES</code></a></td></tr>
+      <tr><td><a href="#housekeeping">Housekeeping</a></td><td><a href="#HOMESPACE_USER_DELETION_DELAY_MINUTES"><code>HOMESPACE_USER_DELETION_DELAY_MINUTES</code></a>, <a href="#HOMESPACE_CHANGES_RETENTION_DAYS"><code>HOMESPACE_CHANGES_RETENTION_DAYS</code></a></td></tr>
+      <tr><td><a href="#oidc">Single sign-on (OpenID Connect)</a></td><td><a href="#HOMESPACE_OIDC_ISSUER"><code>HOMESPACE_OIDC_ISSUER</code></a>, <a href="#HOMESPACE_OIDC_CLIENT_ID"><code>HOMESPACE_OIDC_CLIENT_ID</code></a>, <a href="#HOMESPACE_OIDC_CLIENT_SECRET"><code>HOMESPACE_OIDC_CLIENT_SECRET</code></a>, <a href="#HOMESPACE_OIDC_SCOPES"><code>HOMESPACE_OIDC_SCOPES</code></a>, <a href="#HOMESPACE_OIDC_NAME"><code>HOMESPACE_OIDC_NAME</code></a>, <a href="#HOMESPACE_OIDC_REQUIRED_GROUP"><code>HOMESPACE_OIDC_REQUIRED_GROUP</code></a>, <a href="#HOMESPACE_OIDC_GROUPS_CLAIM"><code>HOMESPACE_OIDC_GROUPS_CLAIM</code></a>, <a href="#HOMESPACE_PASSWORD_LOGIN"><code>HOMESPACE_PASSWORD_LOGIN</code></a></td></tr>
+      <tr><td><a href="#logging">Logging</a></td><td><a href="#RUST_LOG"><code>RUST_LOG</code></a></td></tr>
+    </tbody></table></div>
+    <h2 id="database">Database</h2>
+    <p>The compose file builds the database address for you.</p>
+    <div class="env-list">
+      <section class="env" id="DATABASE_URL">
+        <h3><a href="#DATABASE_URL">DATABASE_URL</a><span class="tag tag--req">Required</span></h3>
+        <p>PostgreSQL connection URL. The compose file sets it from <code>HOMESPACE_DB_PASSWORD</code>; set it yourself only for a database outside the compose file. Keep the password free of URL-special characters (<code>@ / : ?</code>) or percent-encode them.</p>
+        <dl><dt>Format</dt><dd><code>postgres://USER:PASSWORD@HOST:PORT/DATABASE</code></dd><dt>Example</dt><dd><code>postgres://homespace:s3cr3t@db:5432/homespace</code></dd><dt>Default</dt><dd>none</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_DB_PASSWORD">
+        <h3><a href="#HOMESPACE_DB_PASSWORD">HOMESPACE_DB_PASSWORD</a><span class="tag tag--req">Required</span></h3>
+        <p>Read by <a href="/docs/compose.yaml"><code>compose.yaml</code></a>, not by the server: the password of the <code>homespace</code> database user, put into both the database and <code>DATABASE_URL</code>. Postgres applies it only when the database is first created.</p>
+        <dl><dt>Values</dt><dd>letters and digits, e.g. from <code>openssl rand -hex 24</code></dd><dt>Default</dt><dd>none, compose refuses to start without it</dd></dl>
+      </section>
+    </div>
+    <h2 id="tokens">Sign-in tokens</h2>
+    <p>See also the <a href="/docs/#jwt-secret">note on the signing secret</a>.</p>
+    <div class="env-list">
+      <section class="env" id="HOMESPACE_JWT_SECRET">
+        <h3><a href="#HOMESPACE_JWT_SECRET">HOMESPACE_JWT_SECRET</a><span class="tag tag--req">Required</span></h3>
+        <p>Secret that signs access tokens and one-time tickets. Anyone who knows it can sign tokens, so generate it and keep it private. Set this or <code>HOMESPACE_JWT_SECRET_FILE</code>, not both.</p>
+        <dl><dt>Values</dt><dd>at least 32 characters, at least 10 different ones, not a <code>change-me…</code> placeholder</dd><dt>Generate</dt><dd><code>openssl rand -base64 48</code></dd><dt>Default</dt><dd>none, the server refuses to start without it</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_JWT_SECRET_FILE">
+        <h3><a href="#HOMESPACE_JWT_SECRET_FILE">HOMESPACE_JWT_SECRET_FILE</a></h3>
+        <p>Path of a file holding the signing secret, for Docker or Podman secrets. A trailing newline is ignored.</p>
+        <dl><dt>Values</dt><dd>a file path inside the container</dd><dt>Example</dt><dd><code>/run/secrets/homespace_jwt_secret</code></dd><dt>Default</dt><dd>unset</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_JWT_SECRET_PREVIOUS">
+        <h3><a href="#HOMESPACE_JWT_SECRET_PREVIOUS">HOMESPACE_JWT_SECRET_PREVIOUS</a></h3>
+        <p>An earlier signing secret that still verifies tokens, so the secret can be rotated without signing anyone out. Remove it once <code>HOMESPACE_ACCESS_TTL_SECS</code> has passed since the change.</p>
+        <dl><dt>Values</dt><dd>same rules as <code>HOMESPACE_JWT_SECRET</code></dd><dt>Default</dt><dd>unset</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_ACCESS_TTL_SECS">
+        <h3><a href="#HOMESPACE_ACCESS_TTL_SECS">HOMESPACE_ACCESS_TTL_SECS</a></h3>
+        <p>Lifetime of an access token in seconds. Clients renew them in the background with their refresh token.</p>
+        <dl><dt>Values</dt><dd>whole seconds</dd><dt>Default</dt><dd><code>900</code> (15 minutes)</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_REFRESH_TTL_SECS">
+        <h3><a href="#HOMESPACE_REFRESH_TTL_SECS">HOMESPACE_REFRESH_TTL_SECS</a></h3>
+        <p>Lifetime of a refresh token in seconds: how long a device stays signed in without being used.</p>
+        <dl><dt>Values</dt><dd>whole seconds</dd><dt>Default</dt><dd><code>2592000</code> (30 days)</dd></dl>
+      </section>
+    </div>
+    <h2 id="network">Network and proxy</h2>
+    <div class="env-list">
+      <section class="env" id="HOMESPACE_PUBLIC_URL">
+        <h3><a href="#HOMESPACE_PUBLIC_URL">HOMESPACE_PUBLIC_URL</a></h3>
+        <p>The address users open, without a trailing path. Required for single sign-on; otherwise it names the origin of the web client when a proxy does not pass <code>Host</code> on.</p>
+        <dl><dt>Values</dt><dd>an <code>https://</code> URL (<code>http://</code> only for <code>localhost</code>)</dd><dt>Example</dt><dd><code>https://files.example.com</code></dd><dt>Default</dt><dd>unset</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_TRUST_FORWARDED_FOR">
+        <h3><a href="#HOMESPACE_TRUST_FORWARDED_FOR">HOMESPACE_TRUST_FORWARDED_FOR</a></h3>
+        <p>Take the client's address from <code>X-Forwarded-For</code>. Failed sign-ins are counted per client address; behind a proxy, without this, every client counts as one. Leave it off when clients reach the server directly, as they could forge the header.</p>
+        <dl><dt>Values</dt><dd><code>true</code> or <code>false</code></dd><dt>Default</dt><dd><code>false</code></dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_BIND">
+        <h3><a href="#HOMESPACE_BIND">HOMESPACE_BIND</a></h3>
+        <p>Address and port the server listens on. The image already listens on all interfaces in the container; change the published port with <code>HOMESPACE_PORT</code> instead.</p>
+        <dl><dt>Values</dt><dd><code>IP:PORT</code></dd><dt>Default</dt><dd><code>0.0.0.0:8080</code> in the image, <code>127.0.0.1:8080</code> outside it</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_PORT">
+        <h3><a href="#HOMESPACE_PORT">HOMESPACE_PORT</a></h3>
+        <p>Host port the compose file publishes the server on (on <code>127.0.0.1</code>). The server only shows it on the administration page.</p>
+        <dl><dt>Values</dt><dd>a port number</dd><dt>Default</dt><dd><code>8080</code></dd></dl>
+      </section>
+    </div>
+    <h2 id="storage">Storage</h2>
+    <div class="env-list">
+      <section class="env" id="HOMESPACE_STORAGE">
+        <h3><a href="#HOMESPACE_STORAGE">HOMESPACE_STORAGE</a></h3>
+        <p>Where file content is kept. Object storage (S3, Azure Blob) is planned.</p>
+        <dl><dt>Values</dt><dd><code>local</code></dd><dt>Default</dt><dd><code>local</code></dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_STORAGE_ROOT">
+        <h3><a href="#HOMESPACE_STORAGE_ROOT">HOMESPACE_STORAGE_ROOT</a></h3>
+        <p>Directory of the file content for <code>local</code> storage. In the image it is the <code>/data</code> volume.</p>
+        <dl><dt>Values</dt><dd>a directory path</dd><dt>Default</dt><dd><code>/data</code> in the image, <code>./data</code> outside it</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_WEB_ROOT">
+        <h3><a href="#HOMESPACE_WEB_ROOT">HOMESPACE_WEB_ROOT</a></h3>
+        <p>Directory with the web client the server serves. The image has it built in; unset means the server serves only the API.</p>
+        <dl><dt>Values</dt><dd>a directory path</dd><dt>Default</dt><dd><code>/srv/web</code> in the image</dd></dl>
+      </section>
+    </div>
+    <h2 id="uploads">Uploads and transfers</h2>
+    <div class="env-list">
+      <section class="env" id="HOMESPACE_MAX_UPLOAD_BYTES">
+        <h3><a href="#HOMESPACE_MAX_UPLOAD_BYTES">HOMESPACE_MAX_UPLOAD_BYTES</a></h3>
+        <p>Largest file accepted, however it is uploaded.</p>
+        <dl><dt>Values</dt><dd>bytes</dd><dt>Example</dt><dd><code>53687091200</code> (50 GiB)</dd><dt>Default</dt><dd><code>10737418240</code> (10 GiB)</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_UPLOAD_CHUNK_BYTES">
+        <h3><a href="#HOMESPACE_UPLOAD_CHUNK_BYTES">HOMESPACE_UPLOAD_CHUNK_BYTES</a></h3>
+        <p>Largest single upload request. Smaller files go up in one request, larger ones in chunks of this size. Keep it below the request limit of any proxy in front (nginx <code>client_max_body_size</code>; Cloudflare 100 MB). It does not limit the file size.</p>
+        <dl><dt>Values</dt><dd>bytes</dd><dt>Default</dt><dd><code>33554432</code> (32 MiB)</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_UPLOAD_EXPIRY_HOURS">
+        <h3><a href="#HOMESPACE_UPLOAD_EXPIRY_HOURS">HOMESPACE_UPLOAD_EXPIRY_HOURS</a></h3>
+        <p>Unfinished chunked uploads that receive nothing for this long are deleted.</p>
+        <dl><dt>Values</dt><dd>hours</dd><dt>Default</dt><dd><code>24</code></dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_TRANSFER_TTL_HOURS">
+        <h3><a href="#HOMESPACE_TRANSFER_TTL_HOURS">HOMESPACE_TRANSFER_TTL_HOURS</a></h3>
+        <p>Files sent to a device are deleted this long after they were sent, received or not.</p>
+        <dl><dt>Values</dt><dd>hours, at least <code>1</code></dd><dt>Default</dt><dd><code>24</code></dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_MAX_TRANSFER_BYTES">
+        <h3><a href="#HOMESPACE_MAX_TRANSFER_BYTES">HOMESPACE_MAX_TRANSFER_BYTES</a></h3>
+        <p>Most bytes one transfer to a device may hold.</p>
+        <dl><dt>Values</dt><dd>bytes</dd><dt>Default</dt><dd>unset: no limit beyond <code>HOMESPACE_MAX_UPLOAD_BYTES</code> per file</dd></dl>
+      </section>
+    </div>
+    <h2 id="housekeeping">Housekeeping</h2>
+    <div class="env-list">
+      <section class="env" id="HOMESPACE_USER_DELETION_DELAY_MINUTES">
+        <h3><a href="#HOMESPACE_USER_DELETION_DELAY_MINUTES">HOMESPACE_USER_DELETION_DELAY_MINUTES</a></h3>
+        <p>A user an administrator deleted is removed with all their files this long afterwards. Until then the deletion can be cancelled.</p>
+        <dl><dt>Values</dt><dd>minutes</dd><dt>Default</dt><dd><code>10</code></dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_CHANGES_RETENTION_DAYS">
+        <h3><a href="#HOMESPACE_CHANGES_RETENTION_DAYS">HOMESPACE_CHANGES_RETENTION_DAYS</a></h3>
+        <p>How long the change journal keeps entries. Clients offline for longer do a full resync.</p>
+        <dl><dt>Values</dt><dd>days</dd><dt>Default</dt><dd>unset: the journal is compacted to the latest entry per file and kept</dd></dl>
+      </section>
+    </div>
+    <h2 id="oidc">Single sign-on (OpenID Connect)</h2>
+    <p>Setting <code>HOMESPACE_OIDC_ISSUER</code> turns single sign-on on. Guides: <a href="/docs/keycloak/">Keycloak</a>, <a href="/docs/oidc/">other providers</a>.</p>
+    <div class="env-list">
+      <section class="env" id="HOMESPACE_OIDC_ISSUER">
+        <h3><a href="#HOMESPACE_OIDC_ISSUER">HOMESPACE_OIDC_ISSUER</a></h3>
+        <p>Issuer URL of the provider; turns single sign-on on. Must match the <code>issuer</code> of the provider's discovery document exactly. Needs <code>HOMESPACE_OIDC_CLIENT_ID</code> and <code>HOMESPACE_PUBLIC_URL</code>.</p>
+        <dl><dt>Values</dt><dd>an <code>https://</code> URL</dd><dt>Example</dt><dd><code>https://auth.example.com/realms/homespace</code></dd><dt>Default</dt><dd>unset: single sign-on off</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_OIDC_CLIENT_ID">
+        <h3><a href="#HOMESPACE_OIDC_CLIENT_ID">HOMESPACE_OIDC_CLIENT_ID</a></h3>
+        <p>Client ID registered at the provider. Required with an issuer.</p>
+        <dl><dt>Values</dt><dd>text</dd><dt>Default</dt><dd>unset</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_OIDC_CLIENT_SECRET">
+        <h3><a href="#HOMESPACE_OIDC_CLIENT_SECRET">HOMESPACE_OIDC_CLIENT_SECRET</a></h3>
+        <p>Client secret registered at the provider.</p>
+        <dl><dt>Values</dt><dd>text</dd><dt>Default</dt><dd>unset</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_OIDC_SCOPES">
+        <h3><a href="#HOMESPACE_OIDC_SCOPES">HOMESPACE_OIDC_SCOPES</a></h3>
+        <p>Scopes requested from the provider, separated by spaces.</p>
+        <dl><dt>Values</dt><dd>space-separated scopes, including <code>openid</code></dd><dt>Example</dt><dd><code>openid profile email groups</code></dd><dt>Default</dt><dd><code>openid profile email</code></dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_OIDC_NAME">
+        <h3><a href="#HOMESPACE_OIDC_NAME">HOMESPACE_OIDC_NAME</a></h3>
+        <p>Label of the sign-in button.</p>
+        <dl><dt>Values</dt><dd>text</dd><dt>Default</dt><dd><code>Single sign-on</code></dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_OIDC_REQUIRED_GROUP">
+        <h3><a href="#HOMESPACE_OIDC_REQUIRED_GROUP">HOMESPACE_OIDC_REQUIRED_GROUP</a></h3>
+        <p>Only users with this group in their ID token may sign in through the provider.</p>
+        <dl><dt>Values</dt><dd>a group name as the provider sends it</dd><dt>Example</dt><dd><code>family</code></dd><dt>Default</dt><dd>unset: every user of the provider</dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_OIDC_GROUPS_CLAIM">
+        <h3><a href="#HOMESPACE_OIDC_GROUPS_CLAIM">HOMESPACE_OIDC_GROUPS_CLAIM</a></h3>
+        <p>ID token claim that lists the user's groups, as one string or a list of strings.</p>
+        <dl><dt>Values</dt><dd>a claim name</dd><dt>Example</dt><dd><code>https://files.example.com/groups</code> (Auth0)</dd><dt>Default</dt><dd><code>groups</code></dd></dl>
+      </section>
+      <section class="env" id="HOMESPACE_PASSWORD_LOGIN">
+        <h3><a href="#HOMESPACE_PASSWORD_LOGIN">HOMESPACE_PASSWORD_LOGIN</a></h3>
+        <p>Allow signing in with a username and password. Set <code>false</code> to sign in only through the provider, after an administrator has signed in through it.</p>
+        <dl><dt>Values</dt><dd><code>true</code> or <code>false</code></dd><dt>Default</dt><dd><code>true</code></dd></dl>
+      </section>
+    </div>
+
+    <h2 id="logging">Logging</h2>
+    <div class="env-list">
+      <section class="env" id="RUST_LOG">
+        <h3><a href="#RUST_LOG">RUST_LOG</a></h3>
+        <p>Which log messages the server writes to its output (<code>docker compose logs server</code>). A list of directives separated by commas: a bare level applies to everything, <code>target=level</code> to one part of the server.</p>
+        <dl>
+          <dt>Levels</dt><dd><code>off</code>, <code>error</code>, <code>warn</code>, <code>info</code>, <code>debug</code>, <code>trace</code> (each includes the ones before it)</dd>
+          <dt>Targets</dt><dd><code>homespace</code> (startup, background jobs, commands), <code>api</code> (requests), <code>auth</code> (sign-in and single sign-on), <code>files</code> (uploads, storage, transfers), <code>search</code> (the search index), and libraries such as <code>sqlx</code> (database) and <code>hyper</code> (HTTP)</dd>
+          <dt>Default</dt><dd><code>info</code></dd>
+        </dl>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Value</th><th>Logs</th></tr></thead>
+          <tbody>
+            <tr><td><code>info</code></td><td>Startup, migrations, warnings and errors. Right for most servers.</td></tr>
+            <tr><td><code>warn</code></td><td>Only warnings and errors.</td></tr>
+            <tr><td><code>info,files=debug</code></td><td>Also why a transfer to a device was refused.</td></tr>
+            <tr><td><code>info,sqlx=debug</code></td><td>Also every database query, for database problems.</td></tr>
+            <tr><td><code>debug,sqlx=warn</code></td><td>Debug output of the server and its libraries, without each database query.</td></tr>
+          </tbody>
+        </table></div>
+        <p><code>debug</code> and <code>trace</code> are verbose and can include file paths and database queries: use them for troubleshooting, then go back to <code>info</code>.</p>
+      </section>
+    </div>
+
+    <nav class="doc-pager" aria-label="Pages"><a href="/docs/oidc/">← Other OIDC providers</a><a href="/docs/">Install the server →</a></nav>
+
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand brand--small" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <span>Free software · AGPL-3.0</span>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a>
+      <a href="/docs/configuration/">Configuration</a>
+      <a href="https://github.com/home-space-app/home-space" rel="noopener">GitHub</a>
+      <a href="https://github.com/home-space-app/home-space/issues" rel="noopener">Report an issue</a>
+    </nav>
+  </div>
+</footer>
+<script src="/docs/docs.js"></script>
+</body>
+</html>

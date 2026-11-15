@@ -1,0 +1,23 @@
+# Home Space: keep the database and the files in host folders, owned by one local user.
+# Guide: https://home-space.app/docs/host-folders/
+#
+# Put this file next to compose.yaml: docker compose reads compose.override.yaml on its own,
+# so the usual commands stay the same (docker compose up -d, pull, logs ...).
+#
+# Add to .env:
+#   HOMESPACE_DB_DIR     host folder for the Postgres files, e.g. /srv/homespace/db
+#   HOMESPACE_DATA_DIR   host folder for the files,          e.g. /srv/homespace/files
+#   HOMESPACE_UID        uid of the owning local user  (id -u homespace)
+#   HOMESPACE_GID        gid of the owning local user  (id -g homespace)
+services:
+  db:
+    user: "${HOMESPACE_UID:?set HOMESPACE_UID}:${HOMESPACE_GID:?set HOMESPACE_GID}"
+    volumes:
+      - ${HOMESPACE_DB_DIR:?set HOMESPACE_DB_DIR}:/var/lib/postgresql
+      # Postgres looks its running user up by uid; an arbitrary uid has no passwd entry in the image.
+      - /etc/passwd:/etc/passwd:ro
+
+  server:
+    user: "${HOMESPACE_UID:?set HOMESPACE_UID}:${HOMESPACE_GID:?set HOMESPACE_GID}"
+    volumes:
+      - ${HOMESPACE_DATA_DIR:?set HOMESPACE_DATA_DIR}:/data
