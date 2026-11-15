@@ -304,7 +304,12 @@ a.client:hover .client__more .ic { transform: translateX(3px); }
 .roadmap-title { margin-bottom: var(--space-5); font-size: var(--text-xl); letter-spacing: -0.02em; font-weight: 700; }
 .road { border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md); padding: 20px; }
 .road b { display: block; font-weight: 600; }
-.road span { display: block; margin-top: var(--space-1); color: var(--color-muted); font-size: var(--text-sm); }
+.road > span { display: block; margin-top: var(--space-1); color: var(--color-muted); font-size: var(--text-sm); }
+.road b { display: flex; align-items: center; gap: var(--space-2); }
+.road__tag, .feature .new { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--color-border-strong); font-size: 0.75rem; font-weight: 500; color: var(--color-muted); vertical-align: 2px; }
+.road--done { border-style: solid; border-color: var(--color-border); background: var(--color-surface); }
+.road--done .road__tag { border-color: color-mix(in oklab, var(--color-success) 40%, transparent); background: color-mix(in oklab, var(--color-success) 12%, transparent); color: var(--color-success); }
+.feature .new { margin-left: var(--space-1); border-color: color-mix(in oklab, var(--color-accent) 40%, transparent); background: var(--color-accent-soft); color: var(--color-accent); }
 
 /* CTA */
 .cta { padding-top: 0; }
