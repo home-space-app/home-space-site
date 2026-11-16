@@ -59,8 +59,11 @@
           "Full-text search",
           "OpenID Connect single sign-on",
           "Desktop folder sync",
+          "Phone auto-upload and offline folders",
+          "Android file picker and iOS Files app integration",
           "Share links with password and expiry",
           "Share with people on your server",
+          "Zip download of shared and sent folders",
           "Send files to a device",
           "Built-in text and image viewers",
           "Per-user storage quotas",
@@ -274,6 +277,9 @@
         <div class="feature"><h3>Share with people</h3><p>Pick people on your server to share with. It shows up under “Shared with me”, where they can open it or copy it into their own space.</p></div>
         <div class="feature"><h3>Send to device</h3><p>Push files straight to your phone or another person’s device. A notification pops up, and the copy is gone after 24 hours.</p></div>
         <div class="feature"><h3>Built-in viewers</h3><p>Open text and images right in the app. Edit text in place, and step through a folder of photos with the arrow keys or a swipe.</p></div>
+        <div class="feature"><h3>Folder sync</h3><p>The desktop app keeps a folder on disk in sync both ways. Phones auto-upload new photos and keep chosen folders offline.</p></div>
+        <div class="feature"><h3>Built into your phone</h3><p>Share into Home Space from any app, and open, save and edit its files from the Files app on iOS or the file picker on Android.</p></div>
+        <div class="feature"><h3>Zip downloads</h3><p>Download a shared folder, or a folder someone sent to your device, as a single zip.</p></div>
         <div class="feature"><h3>Storage quotas</h3><p>Give each user a storage limit. Uploads over it are refused, and emptying the bin frees space again.</p></div>
         <div class="feature"><h3>User management</h3><p>Add, edit, disable and delete accounts, and reset passwords from the web administration — no shell needed.</p></div>
       </div>
@@ -304,13 +310,13 @@
         </a>
         <a class="client" href="#apps-android" id="tab-android" role="tab" aria-controls="view-android" aria-selected="false" data-client="android">
           <h3>Android</h3>
-          <p>Browse, upload and auto-upload from your phone, share links, and pick Home Space files in any app’s file picker.</p>
+          <p>Browse, upload and auto-upload from your phone, share and send files, and pick Home Space files in any app’s file picker.</p>
           <div class="client__tech">Jetpack Compose</div>
           <span class="client__more">See how it looks <svg class="ic"><use href="#i-arrow"/></svg></span>
         </a>
         <a class="client" href="#apps-ios" id="tab-ios" role="tab" aria-controls="view-ios" aria-selected="false" data-client="ios">
           <h3>iOS and iPadOS</h3>
-          <p>A native SwiftUI app for iPhone and iPad.</p>
+          <p>A native app for iPhone and iPad: share, send and auto-upload photos, and reach your files from the Files app.</p>
           <div class="client__tech">SwiftUI</div>
           <span class="client__more">See how it looks <svg class="ic"><use href="#i-arrow"/></svg></span>
         </a>
@@ -398,7 +404,7 @@
         <div class="client-view" id="view-ios" role="tabpanel" aria-labelledby="tab-ios" hidden>
           <div class="client-view__head">
             <h3>iOS and iPadOS</h3>
-            <p>A native iOS look: large titles, floating controls for search and adding files, and a tab bar for files, transfers and settings.</p>
+            <p>A native iOS look: large titles, floating controls for search and adding files, and a tab bar for files, transfers, shared items and settings.</p>
           </div>
           <div class="phones">
             <figure class="phone">
@@ -463,11 +469,11 @@
         <div class="road road--done"><b>Sharing <span class="road__tag">Done</span></b><span>Links for anyone or specific users, with expiry.</span></div>
         <div class="road road--done"><b>Send to device <span class="road__tag">Done</span></b><span>Push a file to your phone, gone after download.</span></div>
         <div class="road road--done"><b>Admin panel <span class="road__tag">Done</span></b><span>Users, password resets and quotas.</span></div>
-        <div class="road road--done"><b>File viewers <span class="road__tag">Done</span></b><span>Open text and images in the app, and edit text.</span></div>
+        <div class="road road--done"><b>iOS Files app <span class="road__tag">Done</span></b><span>Open, save and edit Home Space files from any iOS app.</span></div>
         <div class="road"><b>Object storage <span class="road__tag">Next</span></b><span>S3 and Azure Blob next to the local disk.</span></div>
         <div class="road"><b>User groups <span class="road__tag">Next</span></b><span>Share with a group like “family” in one step.</span></div>
-        <div class="road"><b>iOS Files app <span class="road__tag">Next</span></b><span>Pick and save Home Space files from any iOS app.</span></div>
-        <div class="road"><b>Mobile parity <span class="road__tag">Next</span></b><span>The recycle bin on phones, and sharing on iOS.</span></div>
+        <div class="road"><b>Files on demand <span class="road__tag">Next</span></b><span>Every file in Finder, File Explorer or a Linux mount, downloaded when opened.</span></div>
+        <div class="road"><b>Mobile parity <span class="road__tag">Next</span></b><span>Device management, sorting and storage usage on phones.</span></div>
       </div>
     </div>
   </section>
