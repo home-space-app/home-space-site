@@ -15,7 +15,7 @@ subprocess.run([sys.executable, str(PAGES / "configuration.py")], check=True)
 DOCS = SITE / "src" / "docs"
 
 NAV = [
-    ("Get started", [("", "Install the server")]),
+    ("Get started", [("", "Install the server"), ("installer/", "Guided install")]),
     ("Guides", [("nginx/", "Reverse proxy with nginx"), ("host-folders/", "Data in host folders"), ("keycloak/", "Sign in with Keycloak"), ("oidc/", "Other OIDC providers")]),
     ("Reference", [("configuration/", "Environment variables")]),
 ]

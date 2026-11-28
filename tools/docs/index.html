@@ -3,6 +3,11 @@ Install the server|Install Home Space on your own server with Docker Compose: on
     <h1>Install the server</h1>
     <p class="lede">Run Home Space with Docker Compose from the pre-built image. This guide sets up sign-in with a username and password; single sign-on is an optional step afterwards.</p>
 
+    <div class="callout" id="guided">
+      <b>Prefer to answer a few questions?</b>
+      <p><a href="/docs/installer/"><code>homespace-ctl install</code></a> sets up the same thing for you, with Docker or Podman, secrets in files and data in host folders if you like. This page shows each step by hand.</p>
+    </div>
+
     <p>You end up with two containers: <code>db</code> (PostgreSQL 18) and <code>server</code> (the API and the web client, from <a href="https://hub.docker.com/r/homespaceapp/home-space" rel="noopener"><code>homespaceapp/home-space</code></a> on Docker Hub). The server listens on <code>127.0.0.1:8080</code> only, and nginx on the same machine serves it to the world over HTTPS.</p>
 
     <h2 id="requirements">What you need</h2>
@@ -26,7 +31,7 @@ sudo curl -fsSLO https://home-space.app/docs/compose.yaml
 @@file compose.yaml compose.yaml
 
     <h2 id="env">2. Create the .env file</h2>
-    <p>The <code>.env</code> file holds the secrets and the settings. This creates one with a random database password and a random signing secret:</p>
+    <p>The <code>.env</code> file holds the secrets and the settings. This creates one with a random database password, a random signing secret and a random secrets key:</p>
 @@code shell
 [ -e .env ] && echo ".env already exists, edit it instead" ||
 sudo tee .env > /dev/null <<EOF
@@ -37,6 +42,8 @@ HOMESPACE_TRUST_FORWARDED_FOR=true
 
 HOMESPACE_DB_PASSWORD=$(openssl rand -hex 24)
 HOMESPACE_JWT_SECRET=$(openssl rand -base64 48)
+# Seals the authenticator apps of two-factor sign-in; keep it apart from the JWT secret
+HOMESPACE_SECRETS_KEY=$(openssl rand -base64 48)
 
 RUST_LOG=info
 EOF
@@ -56,10 +63,14 @@ sudo chmod 600 .env
         <li>Generate it, never type it: <code>openssl rand -base64 48</code>. The server refuses to start with a secret shorter than 32 characters, a placeholder such as <code>change-me…</code>, or one made of only a few different characters.</li>
         <li>Keep <code>.env</code> readable by root only (<code>chmod 600</code>) and out of version control and backups that others can read.</li>
         <li>Prefer a file? Mount it as a Docker secret and set <a href="/docs/configuration/#HOMESPACE_JWT_SECRET_FILE"><code>HOMESPACE_JWT_SECRET_FILE</code></a> instead (set only one of the two).</li>
-        <li>To rotate it without signing anyone out, move the old value to <a href="/docs/configuration/#HOMESPACE_JWT_SECRET_PREVIOUS"><code>HOMESPACE_JWT_SECRET_PREVIOUS</code></a>, set a new one, and remove the old one after 15 minutes (the access token lifetime).</li>
+        <li>Change it only with <a href="#rotate"><code>homespace-ctl secrets rotate</code></a>. Old values stop working at once; there is no "previous" secret any more.</li>
       </ul>
     </div>
-    <p>Keep the database password to letters and digits: it becomes part of the database URL. Postgres takes it only when the database is first created; changing it later in <code>.env</code> alone locks the server out (change it inside Postgres with <code>ALTER USER</code> first).</p>
+    <div class="callout callout--warn" id="secrets-key">
+      <b>Never lose or hand-edit <code>HOMESPACE_SECRETS_KEY</code></b>
+      <p>It seals the secrets of the authenticator apps that users add for <a href="#security">two-factor sign-in</a>, so a database backup does not give them away. Without it everything works except adding an authenticator app. Authenticator apps sealed with one key open with no other, and the server refuses to start with a different key than the one it sealed with: change it only with <a href="#rotate"><code>homespace-ctl secrets rotate</code></a>. It must differ from the JWT secret, and can come from a file with <a href="/docs/configuration/#HOMESPACE_SECRETS_KEY_FILE"><code>HOMESPACE_SECRETS_KEY_FILE</code></a>.</p>
+    </div>
+    <p>The server reads the database password from <code>HOMESPACE_DB_PASSWORD</code> itself, so it no longer has to be safe in a URL; a hex value as above is the simplest. Postgres takes it only when the database is first created; changing it later in <code>.env</code> alone locks the server out (change it inside Postgres with <code>ALTER USER</code> first).</p>
 
     <h2 id="start">3. Start Home Space</h2>
 @@code shell
@@ -72,30 +83,47 @@ curl -fsS http://127.0.0.1:8080/api/v1/health
 @@end
 
     <h2 id="first-user">4. Create your administrator</h2>
-    <p>There is no public sign-up: accounts are created by an administrator. Create the first one on the command line; it prompts for the password:</p>
+    <p>There is no public sign-up: accounts are created by an administrator. Create the first one with <code>homespace-ctl</code>, the administration tool that comes in the image; it prompts for the password:</p>
 @@code shell
-sudo docker compose exec server homespace user add me --admin
+sudo docker compose exec server homespace-ctl user add me --admin
 @@end
-    <p>From then on you can add, disable and delete users and reset passwords in the web administration. The command line has the same tools:</p>
+    <p id="commands">From then on you can add, disable and delete users, reset passwords and reset two-factor sign-in in the web administration. The command line has the same tools:</p>
     <div class="table-wrap"><table>
       <thead><tr><th>Command</th><th>Does</th></tr></thead>
       <tbody>
-        <tr><td><code>homespace user add NAME [--admin]</code></td><td>Creates a user; prompts for the password.</td></tr>
-        <tr><td><code>homespace user list</code></td><td>Lists the users and who is an administrator.</td></tr>
-        <tr><td><code>homespace user admin NAME [--revoke]</code></td><td>Makes a user an administrator, or a regular user again.</td></tr>
-        <tr><td><code>homespace user passwd NAME</code></td><td>Sets a new password and signs the user out everywhere.</td></tr>
-        <tr><td><code>homespace search reindex [--all]</code></td><td>Rebuilds the search index.</td></tr>
+        <tr><td><code>homespace-ctl user add NAME [--admin]</code></td><td>Creates a user; prompts for the password.</td></tr>
+        <tr><td><code>homespace-ctl user list</code></td><td>Lists the users, marking administrators, disabled users and users marked for deletion.</td></tr>
+        <tr><td><code>homespace-ctl user admin NAME [--revoke]</code></td><td>Makes a user an administrator, or a regular user again.</td></tr>
+        <tr><td><code>homespace-ctl user passwd NAME</code></td><td>Sets a new password and signs the user out everywhere. A single sign-on user becomes a local account.</td></tr>
+        <tr><td><code>homespace-ctl user reset-2fa NAME</code></td><td>Removes the authenticator app and recovery codes of a user who lost both, and signs them out everywhere.</td></tr>
+        <tr><td><code>homespace-ctl secrets rotate</code></td><td>Replaces the JWT secret and the secrets key; see <a href="#rotate">Rotate the secrets</a>.</td></tr>
+        <tr><td><code>homespace-ctl search reindex [--all]</code></td><td>Rebuilds the search index.</td></tr>
       </tbody>
     </table></div>
-    <p>Run each one as <code>sudo docker compose exec server homespace …</code>.</p>
+    <p>Run each one as <code>sudo docker compose exec server homespace-ctl …</code>. The server binary itself, <code>homespace</code>, takes no commands any more. <code>homespace-ctl</code> is also on every release for Linux, Windows and macOS; with <code>DATABASE_URL</code> set it works on the database directly.</p>
 
     <h2 id="proxy">5. Put nginx in front</h2>
     <p>The server only answers on the machine itself. Follow <a href="/docs/nginx/">Reverse proxy with nginx</a> to get a certificate and serve it at <code>https://files.example.com</code>. Then open that address and sign in.</p>
 
     <h2 id="apps">6. Install the apps</h2>
-    <p>The web client is already there at your address. The desktop app (macOS, Linux tarball and Flatpak) and the Android app are attached to every release:</p>
+    <p>The web client is already there at your address. The desktop app (Linux tarball, <code>.deb</code>, <code>.rpm</code> and Flatpak, macOS, and a Windows zip) and the Android app are attached to every release:</p>
     <p><a class="button button--primary" href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener">Download the apps from the latest release</a></p>
-    <p>In each app, enter <code>https://files.example.com</code> as the server address and sign in with the account you created.</p>
+    <p>In each app, enter <code>https://files.example.com</code> as the server address. The app opens your server's sign-in page in the browser, where passwords, two-factor sign-in, passkeys and single sign-on all work, and returns once you approve. Each app shows whether it matches the server's version and names any feature an older server is missing.</p>
+
+    <h2 id="security">Two-factor sign-in and passkeys</h2>
+    <p>Each user turns these on for their own account in the web client, under Settings:</p>
+    <ul>
+      <li><b>Authenticator app</b> with one-time recovery codes. It needs <a href="#secrets-key"><code>HOMESPACE_SECRETS_KEY</code></a> on the server. A user who lost both is reset by an administrator in the user's panel, or with <code>homespace-ctl user reset-2fa NAME</code>.</li>
+      <li><b>Passkeys and security keys</b> as a second step after the password, or a passkey to sign in on its own. They need no setting, but browsers allow them only on the server's <code>https://</code> address (or <code>localhost</code>), never on an IP address. A passkey belongs to the host name it was made on: one made on <code>files.example.com</code> does not work when the server is reached as <code>cloud.example.com</code>.</li>
+    </ul>
+    <p>With two-factor sign-in on, changing the password or the second factors asks to confirm with one of them first. Single sign-on users get their second factors and passkeys from the provider instead.</p>
+
+    <h2 id="protected">Protected folders</h2>
+    <p>Users can lock a folder with a password or with a security key such as a YubiKey. The app encrypts the names and the content before they leave the device, so the server, its backups and its administrator see only ciphertext. Password folders open on the web, the desktop and Android. Security-key folders open in the desktop app (Linux and macOS) and on Android; the web client shows them locked, with a link that opens them in the desktop app.</p>
+    <div class="callout callout--warn" id="protected-web">
+      <b>The web client trusts the server</b>
+      <p>The web client's code comes from the server it protects against: whoever controls the server could serve a changed client that sends the password back. The desktop and mobile apps do not have this limit, so use them for folders that must stay safe even from the server.</p>
+    </div>
 
     <h2 id="operate">Running it</h2>
     <h3 id="update">Update</h3>
@@ -104,7 +132,7 @@ cd /opt/homespace
 sudo docker compose pull
 sudo docker compose up -d
 @@end
-    <p><code>latest</code> follows the newest release. To decide when to upgrade, pin a version instead, for example <code>homespaceapp/home-space:0.2</code> in <code>compose.yaml</code>.</p>
+    <p><code>latest</code> follows the newest release. To decide when to upgrade, pin a version instead, for example <code>homespaceapp/home-space:0.15</code> (newest 0.15.x) or <code>homespaceapp/home-space:0.15.1</code> in <code>compose.yaml</code>. Administrators see a notice in the web client when a new release is out.</p>
 
     <h3 id="backup">Back up</h3>
     <p>Back up both the database and the files, ideally at the same time:</p>
@@ -114,17 +142,33 @@ sudo docker compose exec -T db pg_dump -U homespace -Fc homespace > homespace-db
 sudo docker run --rm -v homespace_files:/data:ro -v "$PWD":/backup debian:stable-slim \
   tar -C /data -czf /backup/homespace-files.tar.gz .
 @@end
-    <p>The volume names start with the directory name (<code>homespace_</code> for <code>/opt/homespace</code>); <code>docker volume ls</code> shows them. Keep a copy of <code>.env</code> somewhere safe as well.</p>
+    <p>The volume names start with the directory name (<code>homespace_</code> for <code>/opt/homespace</code>); <code>docker volume ls</code> shows them. Keep a copy of <code>.env</code> somewhere safe as well: without its <code>HOMESPACE_SECRETS_KEY</code> the authenticator apps in the backup cannot be opened.</p>
+
+    <h3 id="rotate">Rotate the secrets</h3>
+    <p>Rotate after a leak, or when someone who knew them leaves. <code>homespace-ctl secrets rotate</code> replaces the JWT secret and the secrets key together, seals everything again with the new key in one transaction, and signs every user out on every device. The old values open nothing afterwards.</p>
+    <p>With this guide's compose file it guides you through it. The server must stay stopped meanwhile, so the command runs in a one-off container of its own:</p>
+@@code shell
+cd /opt/homespace
+sudo docker compose stop server
+sudo docker compose run --rm --no-deps --entrypoint homespace-ctl server secrets rotate
+@@end
+    <p>It shows the new <code>HOMESPACE_JWT_SECRET</code> and <code>HOMESPACE_SECRETS_KEY</code>. Put them into <code>.env</code> in place of the old ones (in a second terminal: <code>sudo nano .env</code>), type the new key back when it asks, and confirm. Then start the server with the new values:</p>
+@@code shell
+sudo docker compose up -d --force-recreate server
+@@end
+    <p>On a server set up by <a href="/docs/installer/"><code>homespace-ctl install</code></a>, <code>homespace-ctl secrets rotate</code> on the host does all of this itself. A run that was cut short is finished by running it again.</p>
+    <p>The server refuses to start while <code>HOMESPACE_JWT_SECRET_PREVIOUS</code> or <code>HOMESPACE_SECRETS_KEY_PREVIOUS</code> from earlier versions is set. Remove <code>HOMESPACE_JWT_SECRET_PREVIOUS</code> from <code>.env</code>; if <code>HOMESPACE_SECRETS_KEY_PREVIOUS</code> is set, run <code>secrets rotate</code> with it still there first.</p>
 
     <h3 id="stop">Stop</h3>
     <p><code>sudo docker compose down</code> stops both containers and keeps the data. Adding <code>-v</code> also deletes the database and every file.</p>
 
     <h2 id="next">Next steps</h2>
     <div class="doc-cards">
+      <a href="/docs/installer/"><b>Guided install</b><span>Let homespace-ctl install set it all up.</span></a>
       <a href="/docs/nginx/"><b>Reverse proxy with nginx</b><span>HTTPS, upload limits and websockets.</span></a>
       <a href="/docs/host-folders/"><b>Data in host folders</b><span>Database and files in folders owned by one local user.</span></a>
       <a href="/docs/keycloak/"><b>Sign in with Keycloak</b><span>Single sign-on with your own Keycloak realm.</span></a>
       <a href="/docs/oidc/"><b>Other OIDC providers</b><span>Authentik, Auth0, Zitadel, Authelia and more.</span></a>
       <a href="/docs/configuration/"><b>Environment variables</b><span>Every setting the server reads, with defaults.</span></a>
-      <a href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener"><b>Download the apps</b><span>Desktop and Android builds on GitHub Releases.</span></a>
+      <a href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener"><b>Download the apps</b><span>Desktop, Android and homespace-ctl on GitHub Releases.</span></a>
     </div>

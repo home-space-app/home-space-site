@@ -43,6 +43,7 @@
   <nav class="docs-nav" aria-label="Documentation">
       <p class="docs-nav__title">Get started</p>
       <a href="/docs/">Install the server</a>
+      <a href="/docs/installer/">Guided install</a>
       <p class="docs-nav__title">Guides</p>
       <a href="/docs/nginx/">Reverse proxy with nginx</a>
       <a href="/docs/host-folders/">Data in host folders</a>
@@ -113,10 +114,10 @@ sudo docker compose logs -f server</pre></div>
     <h2 id="users">5. First sign-in and administrators</h2>
     <p>A Home Space user is created the first time someone signs in, named after their Keycloak username (<code>preferred_username</code>), or the part of their e-mail before the <code>@</code>; a number is added if the name is taken. Accounts are matched on Keycloak's stable user id, never on the e-mail address.</p>
     <p>New users are regular users. Make someone an administrator in the web administration, or on the command line:</p>
-<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo docker compose exec server homespace user admin alice</pre></div>
+<div class="terminal"><div class="terminal__bar"><span>shell</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>sudo docker compose exec server homespace-ctl user admin alice</pre></div>
 
     <h2 id="sso-only">Single sign-on only</h2>
-    <p>To turn the password form off, add <code>HOMESPACE_PASSWORD_LOGIN=false</code> to <code>.env</code> and recreate the server. Before you do, sign in once through Keycloak and make that account an administrator, or you lock yourself out of the administration.</p>
+    <p>To turn the password form off, add <code>HOMESPACE_PASSWORD_LOGIN=false</code> to <code>.env</code> and recreate the server. Local accounts can then still sign in with a passkey. Before you do, sign in once through Keycloak and make that account an administrator, or you lock yourself out of the administration.</p>
 
     <h2 id="troubleshooting">Troubleshooting</h2>
     <div class="table-wrap"><table>

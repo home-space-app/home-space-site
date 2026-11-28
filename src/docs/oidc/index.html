@@ -43,6 +43,7 @@
   <nav class="docs-nav" aria-label="Documentation">
       <p class="docs-nav__title">Get started</p>
       <a href="/docs/">Install the server</a>
+      <a href="/docs/installer/">Guided install</a>
       <p class="docs-nav__title">Guides</p>
       <a href="/docs/nginx/">Reverse proxy with nginx</a>
       <a href="/docs/host-folders/">Data in host folders</a>
@@ -112,9 +113,10 @@ sudo docker compose logs -f server   # look for: single sign-on enabled</pre></d
     <ul>
       <li>A user is created on first sign-in, named after <code>preferred_username</code>, then the part of the e-mail before the <code>@</code>, then the subject id; a number is added if the name is taken.</li>
       <li>Accounts are matched on the provider's subject id, never on the e-mail address, so changing an e-mail at the provider keeps the account.</li>
-      <li>New users are regular users. Make one an administrator in the web administration or with <code>sudo docker compose exec server homespace user admin NAME</code>.</li>
-      <li>Users created through the provider have no password. An administrator can still give them one with <code>homespace user passwd NAME</code>.</li>
-      <li>To allow only the provider, set <code>HOMESPACE_PASSWORD_LOGIN=false</code>, after an administrator has signed in through it.</li>
+      <li>New users are regular users. Make one an administrator in the web administration or with <code>sudo docker compose exec server homespace-ctl user admin NAME</code>.</li>
+      <li>The provider signs these users in and keeps their two-factor sign-in and passkeys, so they get no password, authenticator app, recovery codes or passkeys in Home Space. Protected folders work for them as for anyone. To confirm a sensitive change, they sign in at the provider again.</li>
+      <li>An administrator who sets a password for such a user, in the user's panel or with <code>homespace-ctl user passwd NAME</code>, turns them into a local account: the link to the provider is removed and they are signed out everywhere. Their next sign-in through the provider would create a new, empty user, so tell them to sign in with the password instead.</li>
+      <li>To turn passwords off, set <code>HOMESPACE_PASSWORD_LOGIN=false</code>, after an administrator has signed in through the provider. Users then sign in with the provider, and local accounts with a passkey.</li>
     </ul>
 
     <h2 id="troubleshooting">Troubleshooting</h2>

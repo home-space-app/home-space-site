@@ -235,7 +235,7 @@
           <li><div><h3>Set a signing secret and start</h3><p>Compose builds the app with the web client and starts Postgres next to it.</p></div></li>
           <li><div><h3>Add your first user</h3><p>There is no public sign-up: you decide who gets in.</p></div></li>
         </ol>
-        <p class="steps-more">Plain http on 127.0.0.1 is for trying it out. To use it from other devices, serve it over HTTPS on 443: <a href="docs/">Full installation guide</a> with the pre-built image, nginx and single sign-on <svg class="ic"><use href="#i-arrow"/></svg></p>
+        <p class="steps-more">Plain http on 127.0.0.1 is for trying it out. To use it from other devices, serve it over HTTPS on 443: <a href="docs/">Full installation guide</a> with the guided installer, the pre-built image, nginx and single sign-on <svg class="ic"><use href="#i-arrow"/></svg></p>
       </div>
       <div class="terminal">
         <div class="terminal__bar"><span>~/home-space</span><button class="terminal__copy" type="button" data-copy="code-quick">Copy</button></div>
@@ -248,7 +248,7 @@
 <span class="p">$ </span>docker compose up -d --build
 
 <span class="c"># 3. create your account</span>
-<span class="p">$ </span>docker compose run --rm app user add me
+<span class="p">$ </span>docker compose exec app homespace-ctl user add me --admin
 
 <span class="s">✓ Home Space is live on http://127.0.0.1:8080</span></pre>
       </div>
@@ -264,24 +264,30 @@
         <p>Built to be boring in the best way: your files are safe, findable and in sync.</p>
       </div>
       <div class="features">
+        <div class="feature"><h3>Protected folders</h3><p>Lock a folder with a password or a security key such as a YubiKey. Names and content are encrypted on your device, so not even the server can read them.</p></div>
+        <div class="feature"><h3>Two-factor sign-in</h3><p>Add an authenticator app and one-time recovery codes to any account. An administrator can reset them for someone who lost both.</p></div>
+        <div class="feature"><h3>Passkeys</h3><p>Sign in with a passkey instead of a password, or use a passkey or security key as the second step.</p></div>
         <div class="feature"><h3>Version history</h3><p>Replacing a file keeps the old content as a version. Download or delete any previous one.</p></div>
         <div class="feature"><h3>Recycle bin</h3><p>Deleted files wait in the bin with their versions intact, and restore into Lost and Found.</p></div>
         <div class="feature"><h3>Resumable uploads</h3><p>Large files go up in chunks and continue where they left off — files up to 10 GiB by default.</p></div>
         <div class="feature"><h3>Live updates</h3><p>Changes appear on every open client the moment they happen, over a websocket.</p></div>
         <div class="feature"><h3>Fast search</h3><p>Full-text, prefix matching across every folder, with the location of each hit.</p></div>
-        <div class="feature"><h3>Device aware</h3><p>See which device edited a file, rename devices, and sign one out remotely.</p></div>
+        <div class="feature"><h3>Device aware</h3><p>See which device edited a file, rename devices, sign one out remotely, or remove one you no longer use.</p></div>
         <div class="feature"><h3>Single sign-on</h3><p>Plug in any OpenID Connect provider, and limit access to a group like “family”.</p></div>
-        <div class="feature"><h3>Secure by default</h3><p>Argon2 passwords, short-lived tokens tied to real sessions, logout that takes effect at once.</p></div>
+        <div class="feature"><h3>Secure by default</h3><p>Argon2 passwords, short-lived tokens tied to real sessions, logout that takes effect at once, and one command to rotate every secret.</p></div>
         <div class="feature"><h3>Smart conflicts</h3><p>Identical uploads are ignored, folders merge, and you choose to skip or override on clashes.</p></div>
         <div class="feature"><h3>Share links</h3><p>Send a link to a file or folder, with an optional password and expiry. Anyone with it can browse, view and download — no account needed.</p></div>
         <div class="feature"><h3>Share with people</h3><p>Pick people on your server to share with. It shows up under “Shared with me”, where they can open it or copy it into their own space.</p></div>
         <div class="feature"><h3>Send to device</h3><p>Push files straight to your phone or another person’s device. A notification pops up, and the copy is gone after 24 hours.</p></div>
-        <div class="feature"><h3>Built-in viewers</h3><p>Open text and images right in the app. Edit text in place, and step through a folder of photos with the arrow keys or a swipe.</p></div>
+        <div class="feature"><h3>Built-in viewers</h3><p>Open text, images, PDFs and videos right in the app. Edit text in place, and step through a folder of photos with the arrow keys or a swipe.</p></div>
         <div class="feature"><h3>Folder sync</h3><p>The desktop app keeps a folder on disk in sync both ways. Phones auto-upload new photos and keep chosen folders offline.</p></div>
         <div class="feature"><h3>Built into your phone</h3><p>Share into Home Space from any app, and open, save and edit its files from the Files app on iOS or the file picker on Android.</p></div>
         <div class="feature"><h3>Zip downloads</h3><p>Download a shared folder, or a folder someone sent to your device, as a single zip.</p></div>
         <div class="feature"><h3>Storage quotas</h3><p>Give each user a storage limit. Uploads over it are refused, and emptying the bin frees space again.</p></div>
         <div class="feature"><h3>User management</h3><p>Add, edit, disable and delete accounts, and reset passwords from the web administration — no shell needed.</p></div>
+        <div class="feature"><h3>Duplicate finder</h3><p>See files with the same content in different folders, and files that are only an old version of another, so you can free the space.</p></div>
+        <div class="feature"><h3>Version check</h3><p>Each app shows whether it matches your server, names what an older server is missing, and tells you when a new release is out.</p></div>
+        <div class="feature"><h3>Guided install</h3><p><code>homespace-ctl install</code> asks a few questions, writes the compose file and secrets, starts the server and creates your first administrator.</p></div>
       </div>
     </div>
   </section>
@@ -304,13 +310,13 @@
         </a>
         <a class="client" href="#apps-desktop" id="tab-desktop" role="tab" aria-controls="view-desktop" aria-selected="false" data-client="desktop">
           <h3>Desktop</h3>
-          <p>A fast native desktop app with sync, sharing, transfers and the system keyring. Also as a Flatpak on Linux.</p>
+          <p>A fast native desktop app with sync, sharing, transfers, protected folders and the system keyring. For Linux (Flatpak, .deb, .rpm), macOS and Windows.</p>
           <div class="client__tech">iced · Rust</div>
           <span class="client__more">See how it looks <svg class="ic"><use href="#i-arrow"/></svg></span>
         </a>
         <a class="client" href="#apps-android" id="tab-android" role="tab" aria-controls="view-android" aria-selected="false" data-client="android">
           <h3>Android</h3>
-          <p>Browse, upload and auto-upload from your phone, share and send files, and pick Home Space files in any app’s file picker.</p>
+          <p>Browse, upload and auto-upload from your phone, share and send files, open protected folders, and pick Home Space files in any app’s file picker.</p>
           <div class="client__tech">Jetpack Compose</div>
           <span class="client__more">See how it looks <svg class="ic"><use href="#i-arrow"/></svg></span>
         </a>
@@ -466,14 +472,14 @@
     <div class="wrap">
       <h2 class="roadmap-title">Roadmap</h2>
       <div class="cards cards--4">
-        <div class="road road--done"><b>Sharing <span class="road__tag">Done</span></b><span>Links for anyone or specific users, with expiry.</span></div>
-        <div class="road road--done"><b>Send to device <span class="road__tag">Done</span></b><span>Push a file to your phone, gone after download.</span></div>
-        <div class="road road--done"><b>Admin panel <span class="road__tag">Done</span></b><span>Users, password resets and quotas.</span></div>
-        <div class="road road--done"><b>iOS Files app <span class="road__tag">Done</span></b><span>Open, save and edit Home Space files from any iOS app.</span></div>
+        <div class="road road--done"><b>Protected folders <span class="road__tag">Done</span></b><span>End-to-end encrypted with a password or a security key.</span></div>
+        <div class="road road--done"><b>Two-factor and passkeys <span class="road__tag">Done</span></b><span>Authenticator apps, recovery codes and passwordless sign-in.</span></div>
+        <div class="road road--done"><b>Guided install <span class="road__tag">Done</span></b><span>A server set up by <code>homespace-ctl install</code> in a few questions.</span></div>
+        <div class="road road--done"><b>Version check <span class="road__tag">Done</span></b><span>Apps tell you when they and the server don’t match.</span></div>
         <div class="road"><b>Object storage <span class="road__tag">Next</span></b><span>S3 and Azure Blob next to the local disk.</span></div>
         <div class="road"><b>User groups <span class="road__tag">Next</span></b><span>Share with a group like “family” in one step.</span></div>
         <div class="road"><b>Files on demand <span class="road__tag">Next</span></b><span>Every file in Finder, File Explorer or a Linux mount, downloaded when opened.</span></div>
-        <div class="road"><b>Mobile parity <span class="road__tag">Next</span></b><span>Device management, sorting and storage usage on phones.</span></div>
+        <div class="road"><b>Mobile parity <span class="road__tag">Next</span></b><span>Sorting and device management on phones, protected folders on iOS.</span></div>
       </div>
     </div>
   </section>

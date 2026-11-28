@@ -2,6 +2,9 @@
 
 Product site for Home Space.
 
+The site describes **Home Space v0.15.1**. [UPDATES.md](UPDATES.md) records the version the site
+was last brought in line with and what each update added.
+
 ## Designs
 
 The designs live in Penpot, the single source of truth, and are not kept in this repository.

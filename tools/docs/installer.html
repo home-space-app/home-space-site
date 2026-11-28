@@ -1,0 +1,75 @@
+Guided install|Set up a Home Space server in a few questions with homespace-ctl install: it writes compose.yaml, .env and the secrets, starts Docker or Podman and creates the first administrator.
+    <div class="kicker">Get started</div>
+    <h1>Guided install</h1>
+    <p class="lede"><code>homespace-ctl</code> is the administration tool of Home Space. Its <code>install</code> command asks a few questions, writes the compose file, the settings and the secrets, starts the server and offers to create your first administrator.</p>
+
+    <p>It builds the same setup as <a href="/docs/">Install the server</a>, a <code>db</code> and an <code>app</code> container from the pre-built image, with more choices: Docker or Podman, secrets in files or in <code>.env</code>, data in volumes or in host folders owned by a dedicated user, and nginx or no proxy. To see each step, or to write the files yourself, follow the manual guide instead.</p>
+
+    <h2 id="requirements">What you need</h2>
+    <ul>
+      <li>A Linux machine (x86-64) with Docker and the Compose plugin, or Podman with <code>podman compose</code>.</li>
+      <li><code>sudo</code> rights, for creating the installation directory and, if you choose host folders, the service user.</li>
+      <li>For use from other devices: a domain name pointing at the machine and port 443 open, as described under <a href="/docs/#requirements">What you need</a>. The installer can write an example nginx site for it.</li>
+    </ul>
+
+    <h2 id="download">1. Download homespace-ctl</h2>
+    <p>Each <a href="https://github.com/home-space-app/home-space/releases/latest" rel="noopener">release</a> has <code>homespace-ctl</code> for Linux x86-64 (a static binary that runs on any distribution), Windows x86-64 and macOS on Apple Silicon. Set <code>VERSION</code> to the latest release:</p>
+@@code shell
+VERSION=0.15.1
+NAME=homespace-ctl-$VERSION-linux-x86_64
+BASE=https://github.com/home-space-app/home-space/releases/download/v$VERSION
+curl -fsSLO $BASE/$NAME.tar.gz
+curl -fsSLO $BASE/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+tar -xzf $NAME.tar.gz
+sudo install -m 755 $NAME/homespace-ctl /usr/local/bin/
+homespace-ctl --version
+@@end
+    <p>The installer pins the server image to its own version (<code>homespaceapp/home-space:0.15.1</code>), because the two are released together.</p>
+
+    <h2 id="run">2. Run the installer</h2>
+@@code shell
+homespace-ctl install             # add --dry-run to see the files without changing anything
+@@end
+    <p>Press Enter to take the default answer. It asks:</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Question</th><th>Choices</th></tr></thead>
+      <tbody>
+        <tr><td>Container engine</td><td>Docker or Podman, when both are installed.</td></tr>
+        <tr><td>Installation directory</td><td>Where <code>compose.yaml</code> goes; default <code>/opt/homespace</code>. It must not exist yet.</td></tr>
+        <tr><td>Secrets</td><td>One file per secret under <code>secrets/</code>, mounted as compose secrets (the default), or a <code>.env</code> file with mode 600.</td></tr>
+        <tr><td>Storage</td><td>Container volumes, or host folders owned by a dedicated user (a new <code>homespace</code> system user by default). The folders must not exist yet.</td></tr>
+        <tr><td>Database user and password, JWT secret</td><td>Generated unless you type your own.</td></tr>
+        <tr><td>Reverse proxy</td><td>For nginx it writes an example site to <code>nginx/&lt;server name&gt;.conf</code>, which you then install yourself (see <a href="/docs/nginx/">Reverse proxy with nginx</a>).</td></tr>
+        <tr><td>Public URL</td><td>The address users open, such as <code>https://files.example.com</code>.</td></tr>
+        <tr><td>Sign-in</td><td>Passwords, single sign-on, or both. Single sign-on needs an <code>https://</code> public URL.</td></tr>
+      </tbody>
+    </table></div>
+    <p>It always generates <a href="/docs/configuration/#HOMESPACE_SECRETS_KEY"><code>HOMESPACE_SECRETS_KEY</code></a>, so users can add an authenticator app. Steps that need root, such as creating the user and the directories, go through <code>sudo</code>. With rootless Podman the containers run as you; run the installer with <code>sudo</code> to use a dedicated user instead.</p>
+    <p>The server is published on a free port on <code>127.0.0.1</code>, or on all interfaces when no proxy is used and the public URL is not local. The database is reachable only inside the compose network. Last, it starts the containers and offers to create the first administrator.</p>
+
+    <h2 id="manage">3. Manage the server</h2>
+    <p>The installer records where the installation is in <code>~/.config/home-space/installation.toml</code> of the user who ran it, so run the other commands as that user. They run inside the app container, which has the database and the files at hand:</p>
+@@code shell
+homespace-ctl user add alice      # prompts for the password
+homespace-ctl user list
+homespace-ctl secrets rotate      # see "Rotate the secrets" in the install guide
+@@end
+    <p>The <a href="/docs/#commands">command reference</a> lists every command. To change a setting, edit <code>.env</code> in the installation directory and run <code>sudo docker compose up -d</code> (or <code>podman compose up -d</code>) there.</p>
+
+    <div class="callout" id="second">
+      <b>A second installation</b>
+      <p>The compose project is named <code>homespace</code>. <code>install</code> refuses when a project of that name already exists in another directory; set <code>HOMESPACE_COMPOSE_PROJECT</code> to install a second one next to it.</p>
+    </div>
+
+    <h2 id="update">Update</h2>
+    <p>Download the new <code>homespace-ctl</code> as in step 1. Then change the image tag in <code>compose.yaml</code> to the new version and pull it:</p>
+@@code shell
+cd /opt/homespace
+sudo sed -i 's|homespaceapp/home-space:.*|homespaceapp/home-space:0.15.1|' compose.yaml
+sudo docker compose pull
+sudo docker compose up -d
+@@end
+    <p>Back up as described under <a href="/docs/#backup">Back up</a> first; keep a copy of <code>.env</code> and of <code>secrets/</code> as well.</p>
+
+    <nav class="doc-pager" aria-label="Pages"><a href="/docs/">← Install the server</a><a href="/docs/nginx/">Reverse proxy with nginx →</a></nav>
