@@ -29,6 +29,16 @@ python3 tools/build-docs.py
 
 `src/docs/compose.yaml` and `src/docs/homespace.nginx.conf` are served for download and inlined into the pages, so edit them in place and rebuild. Keep them in step with the server's `compose.yaml`, `docs/nginx` and `server/crates/app/src/config.rs`.
 
+## News
+
+The News page at `/news/` (`src/news/index.html`) and its Atom feed (`src/news/feed.xml`) are generated from one file per day in `tools/news/`, named `YYYY-MM-DD.html`. The page lists the days newest first. To add news, create the day's file (first line `title|summary` for the feed, then HTML, each release under an `<h3>`), then rebuild:
+
+```sh
+python3 tools/build-news.py
+```
+
+This also sets the `/news/` `<lastmod>` in `src/sitemap.xml`. The header and footer of the docs and news pages come from `tools/layout.py`; after changing it, run both build scripts.
+
 ## SEO assets
 
 `src/og-image.png` (social preview, 1200×630) and `src/apple-touch-icon.png` are generated from `tools/og-image.html` and `src/favicon.svg`. Regenerate them after changing the hero copy or the web screenshots:

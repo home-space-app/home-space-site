@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Home Space news</title>
+  <subtitle>What is new in Home Space, the open-source self-hosted cloud storage: releases and changes, newest first.</subtitle>
+  <id>https://home-space.app/news/</id>
+  <link href="https://home-space.app/news/"/>
+  <link rel="self" href="https://home-space.app/news/feed.xml"/>
+  <updated>2026-12-14T00:00:00Z</updated>
+  <author><name>Home Space</name></author>
+  <icon>https://home-space.app/favicon.svg</icon>
+  <entry>
+    <title>Home Space 0.16.1</title>
+    <id>https://home-space.app/news/#2026-12-14</id>
+    <link href="https://home-space.app/news/#2026-12-14"/>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>Home Space 0.16.1 adds SQLite as a database, replication between a primary and secondary servers, and disk health monitoring.</summary>
+    <content type="html">&lt;h3 id="v0.16.1"&gt;Version 0.16.1&lt;/h3&gt;
+&lt;p&gt;Changes since version 0.15.2. &lt;a href="https://github.com/home-space-app/home-space/releases/tag/v0.16.1" rel="noopener"&gt;Release notes and downloads&lt;/a&gt;&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;b&gt;SQLite support.&lt;/b&gt; The server can now keep its data in SQLite as well as PostgreSQL, so a small machine such as a Raspberry Pi needs no database container. Choose it in &lt;a href="/docs/installer/"&gt;&lt;code&gt;homespace-ctl install&lt;/code&gt;&lt;/a&gt; or set &lt;code&gt;DATABASE_URL=sqlite:///db/homespace.db&lt;/code&gt;. PostgreSQL stays the recommended database.&lt;/li&gt;
+  &lt;li&gt;&lt;b&gt;Server replication.&lt;/b&gt; Run a primary server and one or more secondaries that keep a live copy of the data and the files, on PostgreSQL or SQLite in any mix. When the primary fails, &lt;code&gt;homespace-ctl cluster promote&lt;/code&gt; turns a secondary into the new primary; the old one rejoins as a secondary, and &lt;code&gt;cluster switchover&lt;/code&gt; moves the primary back. The Server status page shows every instance and how far behind it is.&lt;/li&gt;
+  &lt;li&gt;&lt;b&gt;Disk health display.&lt;/b&gt; Home Space watches the SMART health of the server's disks and warns administrators before a disk fails. The Server status page lists each disk as fine, worth watching, due for replacement or failing, a banner appears while one needs action, and alerts can also go to your phone through ntfy or any webhook.&lt;/li&gt;
+&lt;/ul&gt;</content>
+  </entry>
+</feed>
