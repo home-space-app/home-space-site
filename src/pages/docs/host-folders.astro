@@ -1,0 +1,119 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Terminal from '../../components/Terminal.astro';
+import composeOverride from '../../../public/docs/compose.override.yaml?raw';
+---
+<Docs title={"Data in host folders"} description={"Keep the Home Space database and files in folders on the host, owned by a dedicated local user, with a compose override that sets HOMESPACE_DB_DIR, HOMESPACE_DATA_DIR and the container user."}>
+    <div class="kicker">Guides</div>
+    <h1>Data in host folders</h1>
+    <p class="lede">By default the database and the files live in Docker volumes. This guide keeps them in folders you choose instead, owned by one dedicated local user, and runs both containers as that user, so only it can read the data.</p>
+
+    <div class="callout">
+      <b>Optional</b>
+      <p>Named volumes work fine; choose host folders when you want the data on a particular disk, to back it up with your usual tools, or to keep it readable by one user only. Do this right after <a href="/docs/#env">step 2 of the install</a>, before the first start, or see <a href="#move">Moving existing data</a>.</p>
+    </div>
+
+    <h2 id="layout">Where everything goes</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Path</th><th>Holds</th><th>Owner</th></tr></thead>
+      <tbody>
+        <tr><td><code>/opt/homespace/compose.yaml</code></td><td>The compose file from the install guide, unchanged.</td><td>root</td></tr>
+        <tr><td><code>/opt/homespace/compose.override.yaml</code></td><td>The changes below: folders and container user.</td><td>root</td></tr>
+        <tr><td><code>/opt/homespace/.env</code></td><td>Secrets and settings, mode <code>600</code>.</td><td>root</td></tr>
+        <tr><td><code>/srv/homespace/db</code></td><td>The PostgreSQL files.</td><td><code>homespace</code>, mode <code>700</code></td></tr>
+        <tr><td><code>/srv/homespace/files</code></td><td>The uploaded files and their versions.</td><td><code>homespace</code>, mode <code>700</code></td></tr>
+        <tr><td><code>/etc/nginx/conf.d/homespace.conf</code></td><td>The site from <a href="/docs/nginx/">the nginx guide</a>.</td><td>root</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout">
+      <b><code>/srv/homespace</code> is only an example</b>
+      <p>Put the data wherever suits you, for example <code>/mnt/data/homespace</code> on a separate disk. If you choose another location, use it everywhere this guide says <code>/srv/homespace</code>: when creating the folders, in the SELinux commands, and in <code>HOMESPACE_DB_DIR</code> and <code>HOMESPACE_DATA_DIR</code> in <code>.env</code>. The compose override needs no change, since it reads the folders from <code>.env</code>. Keep the database on a local disk, not on a network share.</p>
+    </div>
+
+    <h2 id="user">1. Create the local user</h2>
+    <p>A system user with no home and no login shell. It only owns the data:</p>
+<Terminal label="shell" code={String.raw`
+sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin homespace
+id homespace
+`} />
+    <p><code>id</code> prints its uid and gid, for example <code>uid=990(homespace) gid=990(homespace)</code>. The numbers differ per machine; the steps below read them with <code>id -u</code> and <code>id -g</code>.</p>
+
+    <h2 id="folders">2. Create the folders</h2>
+    <p>Create both folders, owned by <code>homespace</code> and closed to everyone else:</p>
+<Terminal label="shell" code={String.raw`
+sudo install -d -m 700 -o homespace -g homespace /srv/homespace
+sudo install -d -m 700 -o homespace -g homespace /srv/homespace/db /srv/homespace/files
+`} />
+    <p>With SELinux enforcing (Fedora, RHEL and their relatives), also allow containers to use them:</p>
+<Terminal label="SELinux" code={String.raw`
+sudo semanage fcontext -a -t container_file_t '/srv/homespace(/.*)?'
+sudo restorecon -R /srv/homespace
+`} />
+    <p>Do not use the <code>:Z</code> volume option instead: on the <code>/etc/passwd</code> mount below it would relabel a system file.</p>
+
+    <h2 id="override">3. Add the compose override</h2>
+    <p>Download <a href="/docs/compose.override.yaml"><code>compose.override.yaml</code></a> next to <code>compose.yaml</code>. Docker Compose reads a file with this name on its own and merges it into <code>compose.yaml</code>, so every command in the other guides stays the same:</p>
+<Terminal label="shell" code={String.raw`
+cd /opt/homespace
+sudo curl -fsSLO https://home-space.app/docs/compose.override.yaml
+`} />
+<Terminal label="compose.override.yaml" code={composeOverride} />
+    <ul>
+      <li>The folder mounts replace the <code>db</code> and <code>files</code> volumes, because they use the same paths inside the containers.</li>
+      <li><code>user:</code> runs Postgres and the server as <code>homespace</code> instead of the users built into the images, so the files they write belong to it.</li>
+      <li>Postgres looks its own user up by uid when it starts. The image has no entry for your uid, so the host's <code>/etc/passwd</code> is mounted read-only.</li>
+    </ul>
+    <p>If you prefer one file, copy the same <code>user:</code> and <code>volumes:</code> lines into the two services of <code>compose.yaml</code> and delete the <code>volumes:</code> block at its end.</p>
+
+    <h2 id="env">4. Add the folders and the user to .env</h2>
+    <p>Append the four values, reading the uid and gid from the user you created:</p>
+<Terminal label="shell" code={String.raw`
+cd /opt/homespace
+sudo tee -a .env > /dev/null <<EOF
+
+# Data in host folders, owned by the homespace user
+# Your own locations, if you chose others
+HOMESPACE_DB_DIR=/srv/homespace/db
+HOMESPACE_DATA_DIR=/srv/homespace/files
+HOMESPACE_UID=$(id -u homespace)
+HOMESPACE_GID=$(id -g homespace)
+EOF
+`} />
+    <p>Check the merged configuration, then start as in <a href="/docs/#start">step 3 of the install</a>:</p>
+<Terminal label="shell" code={String.raw`
+sudo docker compose config | grep -E 'user:|/srv/homespace'
+sudo docker compose up -d
+sudo docker compose logs -f server
+`} />
+    <p>Compose stops with <code>set HOMESPACE_…</code> if one of the four values is missing.</p>
+
+    <h2 id="check">Check it</h2>
+<Terminal label="shell" code={String.raw`
+sudo ls -ln /srv/homespace/db /srv/homespace/files
+sudo docker compose exec server id
+`} />
+    <p>Everything in both folders should belong to the uid and gid of <code>homespace</code>, and the server should report the same numbers. If Postgres exits with <code>Permission denied</code>, the folder is owned by someone else or, on SELinux, is missing its label.</p>
+
+    <h2 id="backup">Back up</h2>
+    <p>Dump the database as before, and copy the files folder with any tool you like:</p>
+<Terminal label="shell" code={String.raw`
+cd /opt/homespace
+sudo docker compose exec -T db pg_dump -U homespace -Fc homespace > homespace-db.dump
+sudo tar -C /srv/homespace/files -czf homespace-files.tar.gz .
+`} />
+    <p>Copy <code>/srv/homespace/db</code> itself only while the database is stopped; the dump is the safe way while it runs.</p>
+
+    <h2 id="move">Moving existing data</h2>
+    <p>Already running with the named volumes? Stop the containers, copy the volumes into the folders, and give them to <code>homespace</code>. Do steps 1 and 2 first and keep the same Postgres version.</p>
+<Terminal label="shell" code={String.raw`
+cd /opt/homespace
+sudo docker compose down
+sudo cp -a "$(sudo docker volume inspect -f '{{ .Mountpoint }}' homespace_db)/." /srv/homespace/db/
+sudo cp -a "$(sudo docker volume inspect -f '{{ .Mountpoint }}' homespace_files)/." /srv/homespace/files/
+sudo chown -R homespace:homespace /srv/homespace
+sudo restorecon -R /srv/homespace   # SELinux only
+`} />
+    <p>Then do steps 3 and 4 and start again. Once everything works from the folders, the old volumes can go: <code>docker volume ls</code> lists them, and removing them deletes their data for good.</p>
+
+    <nav class="doc-pager" aria-label="Pages"><a href="/docs/nginx/">← Reverse proxy with nginx</a><a href="/docs/keycloak/">Sign in with Keycloak →</a></nav>
+</Docs>

@@ -1,0 +1,6 @@
+---
+// A code block with a copy button (the copy script is in /docs/docs.js).
+interface Props { label: string; code: string }
+const { label, code } = Astro.props;
+---
+<div class="terminal"><div class="terminal__bar"><span>{label}</span><button class="terminal__copy" type="button" data-copy-block>Copy</button></div><pre>{code.replace(/^\n+|\n+$/g, '')}</pre></div>

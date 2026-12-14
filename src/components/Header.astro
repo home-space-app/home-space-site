@@ -1,0 +1,16 @@
+---
+import { MAIN_NAV, REPO } from '../data/site';
+interface Props { section?: string }
+const { section } = Astro.props;
+---
+<header class="site-header" id="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <nav class="nav" aria-label="Main">
+      {MAIN_NAV.map(l => <a href={l.href} aria-current={l.section && l.section === section ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <a class="button" href={REPO} rel="noopener">
+      <svg class="ic"><use href="#i-github"/></svg>GitHub
+    </a>
+  </div>
+</header>
