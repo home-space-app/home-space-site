@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import { newsDays, render, longDate } from '../../data/news';
+
+const days = await Promise.all((await newsDays()).map(async d => ({ id: d.id, Content: (await render(d)).Content })));
+---
+<Base
+  title="News · Home Space"
+  description="What is new in Home Space, the open-source self-hosted cloud storage: releases and changes, newest first."
+  ogType="website"
+  section="news">
+  <link slot="head" rel="alternate" type="application/atom+xml" title="Home Space news" href="/news/feed.xml">
+  <main class="wrap news">
+    <article class="doc">
+      <div class="kicker">News</div>
+      <h1>What is new in Home Space</h1>
+      <p class="lede">Releases and changes, newest first. Follow along with the <a href="/news/feed.xml">Atom feed</a> or the <a href="https://github.com/home-space-app/home-space/releases" rel="noopener">releases on GitHub</a>.</p>
+      {days.map(({ id, Content }) => (
+        <section class="news-day" id={id} aria-labelledby={`${id}-date`}>
+          <h2 id={`${id}-date`}><a href={`#${id}`}><time datetime={id}>{longDate(id)}</time></a></h2>
+          <Content />
+        </section>
+      ))}
+    </article>
+  </main>
+</Base>

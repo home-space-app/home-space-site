@@ -2,8 +2,12 @@
 {
   "name": "home-space-site",
   "compatibility_date": "2026-11-01",
+  // Astro builds the static site into dist/ before every deploy and preview upload.
+  "build": {
+    "command": "npm run build"
+  },
   "assets": {
-    "directory": "./src"
+    "directory": "./dist"
   },
   // Required by `wrangler preview`, which Workers Builds runs for non-production branches.
   "previews": {}

@@ -1,0 +1,50 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { GROUPS } from '../../data/configuration';
+---
+<Docs title="Environment variables" description="Every environment variable the Home Space server reads, such as HOMESPACE_JWT_SECRET, HOMESPACE_PUBLIC_URL, the OIDC settings and RUST_LOG, with accepted values and defaults.">
+    <div class="kicker">Reference</div>
+    <h1>Environment variables</h1>
+    <p class="lede">Everything the server reads from its environment. With the <a href="/docs/">compose setup</a>, put them in <code>/opt/homespace/.env</code> and recreate the server: <code>sudo docker compose up -d --force-recreate server</code>.</p>
+    <p>Empty values count as unset. Booleans accept <code>true</code> or <code>false</code>; sizes are in bytes. The server checks the settings on start and stops with a message naming the variable if one is wrong.</p>
+    <div class="table-wrap"><table><thead><tr><th>Group</th><th>Variables</th></tr></thead><tbody>
+      {GROUPS.map(g => <tr><td><a href={`#${g.id}`}>{g.title}</a></td><td>{g.vars.map((v, i) => <>{i > 0 && ', '}<a href={`#${v.name}`}><code>{v.name}</code></a></>)}</td></tr>)}
+      <tr><td><a href="#logging">Logging</a></td><td><a href="#RUST_LOG"><code>RUST_LOG</code></a></td></tr>
+    </tbody></table></div>
+    {GROUPS.map(g => <>
+    <h2 id={g.id}>{g.title}</h2>
+    {g.intro && <p set:html={g.intro} />}
+    <div class="env-list">
+      {g.vars.map(v => <section class="env" id={v.name}>
+        <h3><a href={`#${v.name}`}>{v.name}</a>{v.required && <span class="tag tag--req">Required</span>}</h3>
+        <p set:html={v.description} />
+        <dl>{v.rows.map(([k, val]) => <><dt>{k}</dt><dd set:html={val} /></>)}</dl>
+      </section>)}
+    </div>
+    </>)}
+
+    <h2 id="logging">Logging</h2>
+    <div class="env-list">
+      <section class="env" id="RUST_LOG">
+        <h3><a href="#RUST_LOG">RUST_LOG</a></h3>
+        <p>Which log messages the server writes to its output (<code>docker compose logs server</code>). A list of directives separated by commas: a bare level applies to everything, <code>target=level</code> to one part of the server.</p>
+        <dl>
+          <dt>Levels</dt><dd><code>off</code>, <code>error</code>, <code>warn</code>, <code>info</code>, <code>debug</code>, <code>trace</code> (each includes the ones before it)</dd>
+          <dt>Targets</dt><dd><code>homespace</code> (startup, background jobs, commands), <code>api</code> (requests), <code>auth</code> (sign-in and single sign-on), <code>files</code> (uploads, storage, transfers), <code>search</code> (the search index), and libraries such as <code>sqlx</code> (database) and <code>hyper</code> (HTTP)</dd>
+          <dt>Default</dt><dd><code>info</code></dd>
+        </dl>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Value</th><th>Logs</th></tr></thead>
+          <tbody>
+            <tr><td><code>info</code></td><td>Startup, migrations, warnings and errors. Right for most servers.</td></tr>
+            <tr><td><code>warn</code></td><td>Only warnings and errors.</td></tr>
+            <tr><td><code>info,files=debug</code></td><td>Also why a transfer to a device was refused.</td></tr>
+            <tr><td><code>info,sqlx=debug</code></td><td>Also every database query, for database problems.</td></tr>
+            <tr><td><code>debug,sqlx=warn</code></td><td>Debug output of the server and its libraries, without each database query.</td></tr>
+          </tbody>
+        </table></div>
+        <p><code>debug</code> and <code>trace</code> are verbose and can include file paths and database queries: use them for troubleshooting, then go back to <code>info</code>.</p>
+      </section>
+    </div>
+    <nav class="doc-pager" aria-label="Pages"><a href="/docs/oidc/">← Other OIDC providers</a><a href="/docs/">Install the server →</a></nav>
+</Docs>

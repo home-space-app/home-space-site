@@ -1,0 +1,90 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Terminal from '../../components/Terminal.astro';
+---
+<Docs title={"Sign in with Keycloak"} description={"Set up Keycloak as the OpenID Connect provider for Home Space: create a confidential client, map groups to limit who can sign in, and configure the server."}>
+    <div class="kicker">Guides</div>
+    <h1>Sign in with Keycloak</h1>
+    <p class="lede">Let people sign in to Home Space with their Keycloak account. Home Space registers as a confidential client of a realm and creates each user on first sign-in.</p>
+
+    <div class="callout">
+      <b>Optional</b>
+      <p>Single sign-on is not needed to run Home Space: by default users sign in with a username and password. Finish <a href="/docs/">Install the server</a> and <a href="/docs/nginx/">nginx</a> first, and create an administrator with a password, so you still have a way in while you set this up.</p>
+    </div>
+
+    <p>You need a Keycloak (version 20 or newer; the steps follow the Keycloak 26 admin console) that the Home Space server can reach over HTTPS, for example at <code>https://auth.example.com</code>. Running Keycloak itself is outside this guide: see the <a href="https://www.keycloak.org/getting-started/getting-started-docker" rel="noopener">Keycloak documentation</a>. Run it apart from the Home Space compose file.</p>
+
+    <h2 id="realm">1. Pick a realm</h2>
+    <p>Use an existing realm with your users, or create one: in the admin console open the realm list, choose <b>Create realm</b> and name it, for example <code>homespace</code>. The realm's issuer URL is then:</p>
+<Terminal label="issuer" code={String.raw`
+https://auth.example.com/realms/homespace
+`} />
+    <p>Open <code>https://auth.example.com/realms/homespace/.well-known/openid-configuration</code> in a browser: if it shows JSON, the issuer is right.</p>
+
+    <h2 id="client">2. Create the client</h2>
+    <ol>
+      <li>Go to <b>Clients → Create client</b>.</li>
+      <li><b>General settings:</b> client type <code>OpenID Connect</code>, client ID <code>homespace</code>, name <code>Home Space</code>. Next.</li>
+      <li><b>Capability config:</b> turn <b>Client authentication</b> on (a confidential client), keep <b>Standard flow</b> on, and turn <b>Direct access grants</b> off. Next.</li>
+      <li><b>Login settings:</b>
+        <ul>
+          <li>Root URL: <code>https://files.example.com</code></li>
+          <li>Valid redirect URIs: <code>https://files.example.com/api/v1/auth/oidc/callback</code></li>
+        </ul>
+        Save.
+      </li>
+      <li>Optional, recommended: on the client's <b>Advanced</b> tab, set <b>Proof Key for Code Exchange Code Challenge Method</b> to <code>S256</code>. Home Space always sends PKCE; this makes Keycloak insist on it.</li>
+      <li>On the <b>Credentials</b> tab, copy the <b>Client secret</b>.</li>
+    </ol>
+    <p>That one redirect URI covers every client: the web, desktop and mobile apps all finish sign-in through the server.</p>
+
+    <h2 id="groups">3. Limit access to a group (optional)</h2>
+    <p>Without this, every user of the realm can sign in. To allow only a group, such as <code>family</code>:</p>
+    <ol>
+      <li><b>Groups → Create group</b>, name it <code>family</code>, and add the members under <b>Members</b>.</li>
+      <li>Put the groups into the ID token: <b>Clients → homespace → Client scopes → homespace-dedicated → Configure a new mapper → Group Membership</b>.</li>
+      <li>Name <code>groups</code>, token claim name <code>groups</code>, <b>Full group path</b> off, <b>Add to ID token</b> on. Save.</li>
+    </ol>
+
+    <h2 id="server">4. Configure Home Space</h2>
+    <p>Add these lines to <code>/opt/homespace/.env</code>:</p>
+<Terminal label=".env" code={String.raw`
+HOMESPACE_PUBLIC_URL=https://files.example.com
+HOMESPACE_OIDC_ISSUER=https://auth.example.com/realms/homespace
+HOMESPACE_OIDC_CLIENT_ID=homespace
+HOMESPACE_OIDC_CLIENT_SECRET=paste-the-client-secret-here
+HOMESPACE_OIDC_NAME=Keycloak
+# Only with step 3:
+HOMESPACE_OIDC_REQUIRED_GROUP=family
+`} />
+    <p>Recreate the server and watch it start:</p>
+<Terminal label="shell" code={String.raw`
+cd /opt/homespace
+sudo docker compose up -d --force-recreate server
+sudo docker compose logs -f server
+`} />
+    <p>The log says <code>single sign-on enabled</code> once the server has read the provider's configuration. The sign-in page now has a <b>Keycloak</b> button next to the password form.</p>
+
+    <h2 id="users">5. First sign-in and administrators</h2>
+    <p>A Home Space user is created the first time someone signs in, named after their Keycloak username (<code>preferred_username</code>), or the part of their e-mail before the <code>@</code>; a number is added if the name is taken. Accounts are matched on Keycloak's stable user id, never on the e-mail address.</p>
+    <p>New users are regular users. Make someone an administrator in the web administration, or on the command line:</p>
+<Terminal label="shell" code={String.raw`
+sudo docker compose exec server homespace-ctl user admin alice
+`} />
+
+    <h2 id="sso-only">Single sign-on only</h2>
+    <p>To turn the password form off, add <code>HOMESPACE_PASSWORD_LOGIN=false</code> to <code>.env</code> and recreate the server. Local accounts can then still sign in with a passkey. Before you do, sign in once through Keycloak and make that account an administrator, or you lock yourself out of the administration.</p>
+
+    <h2 id="troubleshooting">Troubleshooting</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Symptom</th><th>Cause</th></tr></thead>
+      <tbody>
+        <tr><td>The server exits with <code>discovering the OpenID Connect provider</code></td><td>The container cannot reach the issuer URL, or it is wrong. It must match exactly, without a trailing slash, and be reachable from inside the container: <code>sudo docker compose exec server getent hosts auth.example.com</code>.</td></tr>
+        <tr><td><code>… must use https</code></td><td>The issuer and <code>HOMESPACE_PUBLIC_URL</code> must be <code>https://</code> (plain http works for <code>localhost</code> only).</td></tr>
+        <tr><td>Keycloak shows <b>Invalid parameter: redirect_uri</b></td><td>The redirect URI in Keycloak differs from <code>HOMESPACE_PUBLIC_URL</code> + <code>/api/v1/auth/oidc/callback</code>.</td></tr>
+        <tr><td>Members of the group are refused</td><td>The groups mapper is missing, adds the full path (<code>/family</code>), or does not add the claim to the ID token.</td></tr>
+      </tbody>
+    </table></div>
+
+    <nav class="doc-pager" aria-label="Pages"><a href="/docs/host-folders/">← Data in host folders</a><a href="/docs/oidc/">Other OIDC providers →</a></nav>
+</Docs>

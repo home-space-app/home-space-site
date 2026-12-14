@@ -1,0 +1,53 @@
+---
+// Every page: head with canonical and social tags, icon sprite, header and footer.
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icons from '../components/Icons.astro';
+import { SITE_URL } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Social title, when it differs from the page title. */
+  ogTitle?: string;
+  ogDescription?: string;
+  ogType?: 'website' | 'article';
+  /** Highlights this main navigation section. */
+  section?: string;
+}
+const { title, description, ogTitle = title, ogDescription = description, ogType = 'article', section } = Astro.props;
+const url = new URL(Astro.url.pathname, SITE_URL).href;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={url}>
+  <meta name="theme-color" content="#2563eb">
+  <meta property="og:type" content={ogType}>
+  <meta property="og:site_name" content="Home Space">
+  <meta property="og:url" content={url}>
+  <meta property="og:title" content={ogTitle}>
+  <meta property="og:description" content={ogDescription}>
+  <meta property="og:image" content={`${SITE_URL}/og-image.png`}>
+  <slot name="head" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<Icons />
+<Header section={section} />
+<slot />
+<Footer />
+<script is:inline>
+  const header = document.querySelector('.site-header');
+  const onScroll = () => header.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+<slot name="scripts" />
+</body>
+</html>

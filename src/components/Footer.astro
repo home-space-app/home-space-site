@@ -1,0 +1,12 @@
+---
+import { FOOTER_NAV } from '../data/site';
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand brand--small" href="/"><img src="/favicon.svg" alt="">Home Space</a>
+    <span>Free software · AGPL-3.0</span>
+    <nav aria-label="Footer">
+      {FOOTER_NAV.map(l => <a href={l.href} rel={l.external ? 'noopener' : undefined}>{l.label}</a>)}
+    </nav>
+  </div>
+</footer>

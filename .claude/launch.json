@@ -3,39 +3,27 @@
   "configurations": [
     {
       "name": "site",
-      "runtimeExecutable": "python3",
+      "runtimeExecutable": "npm",
       "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4173",
-        "--directory",
-        "/Users/vmladenov/projects/home-space-site/src"
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "4173"
       ],
       "port": 4173
     },
     {
-      "name": "site-alt",
-      "runtimeExecutable": "python3",
+      "name": "site-built",
+      "runtimeExecutable": "npm",
       "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4174",
-        "--directory",
-        "/Users/vmladenov/projects/home-space-site/src"
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4174"
       ],
       "port": 4174
-    },
-    {
-      "name": "site-local",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4175",
-        "--directory",
-        "src"
-      ],
-      "port": 4175
     }
   ]
 }

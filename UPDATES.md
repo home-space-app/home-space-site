@@ -13,9 +13,9 @@ file whenever the site is brought in line with a newer release of
 | Site updated | 2026-11-28 |
 
 To bring the site up to date, compare the home-space history since the commit above
-(`git log f3ee843..` in `../home-space`), then update `src/index.html` (features, apps,
-roadmap), the docs fragments in `tools/docs/`, `src/docs/compose.yaml` and `src/sitemap.xml`, and
-add a section below.
+(`git log f3ee843..` in `../home-space`), then update `src/pages/index.astro` (features, apps,
+roadmap), the docs in `src/pages/docs/` and `src/data/configuration.ts`, `public/docs/compose.yaml`,
+the dates in `src/pages/sitemap.xml.ts`, add a News entry in `src/content/news/`, and add a section below.
 
 ## v0.10.0 → v0.15.1 (site updated 2026-11-28)
 

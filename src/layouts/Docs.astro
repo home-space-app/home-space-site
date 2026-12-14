@@ -1,0 +1,23 @@
+---
+import Base from './Base.astro';
+import { DOCS_NAV, REPO } from '../data/site';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const slug = Astro.url.pathname.replace(/^\/docs\//, '');
+---
+<Base title={`${title} · Home Space docs`} description={description} section="docs">
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Documentation">
+      {DOCS_NAV.map(s => <>
+        <p class="docs-nav__title">{s.title}</p>
+        {s.items.map(([path, label]) => <a href={`/docs/${path}`} aria-current={path === slug ? 'page' : undefined}>{label}</a>)}
+      </>)}
+      <p class="docs-nav__title">Apps</p>
+      <a href={`${REPO}/releases/latest`} rel="noopener">Download the apps ↗</a>
+    </nav>
+    <article class="doc">
+      <slot />
+    </article>
+  </main>
+  <script is:inline slot="scripts" src="/docs/docs.js"></script>
+</Base>
